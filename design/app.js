@@ -9,24 +9,37 @@ function start(){
 if(typeof window.Globe!=='function'){notify('3D-глобус не загрузился. Проверь интернет и обнови страницу.');return}
 const host=document.getElementById('globe');
 globe=window.Globe()(host)
-.globeImageUrl('./earth-ocean.svg?v=1')
-.polygonCapColor(()=>'#9fb85c')
-.polygonSideColor(()=>'#71883e')
-.polygonStrokeColor(()=>'#526b32')
-.polygonAltitude(0.006)
-.polygonsTransitionDuration(0)
-
+.globeImageUrl('./earth-ocean.svg?v=2')
 .backgroundColor('rgba(0,0,0,0)')
 .showAtmosphere(true).atmosphereColor('#80cdb0').atmosphereAltitude(0.075)
-
 .pointsData([{id:'nl',lat:places.nl.lat,lng:places.nl.lng},{id:'it',lat:places.it.lat,lng:places.it.lng}])
 .pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.018).pointRadius(0.32).pointResolution(16)
 .onPointClick(p=>choose(p.id));
 globe.width(host.clientWidth).height(host.clientHeight);
 fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
-.then(r=>{if(!r.ok)throw new Error('countries');return r.json()})
-.then(world=>{const topo=window.topojson||window.topojsonClient;if(!topo)throw new Error('topojson missing');const countries=topo.feature(world,world.objects.countries).features;globe.polygonsData(countries);})
-.catch(()=>notify('Не удалось загрузить границы стран'));
+.then(r=>{if(!r.ok)throw new Error('countries HTTP '+r.status);return r.json()})
+.then(world=>{
+ const topo=window.topojson;
+ if(!topo)throw new Error('topojson library unavailable');
+ const countries=topo.feature(world,world.objects.countries).features;
+ const borders=topo.mesh(world,world.objects.countries,(a,b)=>a!==b);
+ globe.polygonsData(countries)
+  .polygonCapColor(()=>'#a5bd62')
+  .polygonSideColor(()=>'#758d43')
+  .polygonAltitude(0.004)
+  .polygonsTransitionDuration(0);
+ const borderLines=borders.coordinates.map(coordinates=>({coordinates}));
+ globe.pathsData(borderLines)
+  .pathPoints(d=>d.coordinates)
+  .pathPointLat(p=>p[1])
+  .pathPointLng(p=>p[0])
+  .pathColor(()=> '#4e6736')
+  .pathStroke(0.65)
+  .pathResolution(2)
+  .pathTransitionDuration(0);
+ notify('Границы стран загружены');
+})
+.catch(error=>{console.error(error);notify('Ошибка карты: '+error.message)});
 globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=0.24;globe.controls().enableDamping=true;globe.controls().dampingFactor=0.08;globe.controls().minDistance=235;globe.controls().maxDistance=450;
 globe.pointOfView({lat:48,lng:12,altitude:1.8});
 }
