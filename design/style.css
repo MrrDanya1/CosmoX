@@ -18,3 +18,29 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .error{position:absolute;z-index:4;bottom:35px;left:10%;right:10%;padding:10px;border:1px solid #714b35;border-radius:10px;background:#20150f;color:#ffd2a8;text-align:center;font-size:11px}
 @media(min-width:700px){body{padding:24px 0}.app{border:1px solid #1b2b1d;border-radius:28px;min-height:calc(100vh - 48px);background:#090f0b;box-shadow:0 20px 90px #0008}.globe-wrap{height:360px}}
 @media(max-width:370px){.globe-wrap{height:300px}#globe{width:270px;height:270px}}
+
+.subscriptions-section{margin-top:24px;padding-top:18px;border-top:1px solid #1d2b20}
+.subscriptions-list{display:grid;gap:10px}
+.empty-subs{padding:18px 14px;border:1px dashed #344a36;border-radius:15px;color:#829281;font-size:12px;text-align:center;background:#0d140f}
+.subscription-card{padding:13px;border:1px solid #2b3c2d;border-radius:17px;background:linear-gradient(145deg,#142017,#0d140f);box-shadow:0 8px 24px #0002}
+.subscription-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.subscription-name{font-size:13px;font-weight:850;overflow-wrap:anywhere}
+.subscription-count{font-size:10px;color:var(--green);white-space:nowrap}
+.imported-server{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid #243328}
+.imported-info{flex:1;min-width:0}.imported-name{font-size:12px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.imported-meta{font-size:10px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.imported-ping{font-size:10px;color:#a6b5a4;white-space:nowrap}.tiny-action,.secondary-button{border:1px solid #344b36;border-radius:9px;background:#17241a;color:#c5d5c1;padding:7px 10px;font-size:10px;font-weight:700}
+.tiny-action:active,.secondary-button:active{border-color:var(--green)}
+.subscription-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;padding-top:10px;border-top:1px solid #243328}
+.danger-button{color:#e6a39a;border-color:#593832}
+.add-sub-button{width:100%;margin-top:10px;padding:13px;border:1px dashed #66894b;border-radius:14px;background:#142018;color:var(--green);font-size:12px;font-weight:850}
+.import-panel{margin-top:12px;padding:15px;border:1px solid #42613a;border-radius:17px;background:#101a12;box-shadow:0 12px 30px #0004}
+.import-panel[hidden]{display:none}
+.import-title{font-size:14px;font-weight:850;margin-bottom:13px}
+.field-label{display:block;color:#b8c8b4;font-size:11px;margin:10px 0 6px}
+.import-input,.import-textarea{width:100%;border:1px solid #344b36;border-radius:11px;background:#080e09;color:#eef6e9;padding:11px;font:12px/1.45 inherit;outline:none}
+.import-input:focus,.import-textarea:focus{border-color:#8bdc4a}
+.import-textarea{resize:vertical;min-height:100px;margin-top:8px}
+.field-hint{font-size:10px;color:#839382;margin:12px 0 0}
+.import-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.primary-button{border:0;border-radius:10px;background:linear-gradient(100deg,#aaff4b,#80df2c);color:#10190b;padding:10px 15px;font-size:11px;font-weight:900}
+.primary-button:disabled,.secondary-button:disabled{opacity:.55}
