@@ -3,7 +3,7 @@ const toast=document.getElementById('toast');
 let selected='nl',connected=false,globe=null;
 const places={nl:{name:'Нидерланды',lat:52.13,lng:5.29},it:{name:'Италия',lat:41.87,lng:12.56}};
 function notify(s){toast.textContent=s;toast.classList.add('show');clearTimeout(window._cosmoToast);window._cosmoToast=setTimeout(()=>toast.classList.remove('show'),2200)}
-function choose(id){selected=id;document.querySelectorAll('.server').forEach(e=>e.classList.toggle('selected',e.dataset.id===id));document.getElementById('connect').textContent=(connected?'✓ Подключено · ':'⚡ Подключить · ')+places[id].name;if(globe)globe.pointOfView({lat:places[id].lat,lng:places[id].lng,altitude:1.65},1000)}
+function choose(id){selected=id;document.querySelectorAll('.server').forEach(e=>e.classList.toggle('selected',e.dataset.id===id));document.getElementById('connect').textContent=(connected?'✓ Подключено · ':'⚡ Подключить · ')+places[id].name;if(globe)globe.pointOfView({lat:30,lng:15,altitude:1.8},1000)}
 document.querySelectorAll('.server').forEach(e=>e.addEventListener('click',()=>choose(e.dataset.id)));
 function makeEarthTexture(features){
  const w=2048,h=1024,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
@@ -44,7 +44,7 @@ function start(){
   notify('Земля загружена');
  }).catch(error=>{console.error(error);notify('Ошибка карты: '+error.message)});
  globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=0.24;globe.controls().enableDamping=true;globe.controls().dampingFactor=0.08;globe.controls().minDistance=235;globe.controls().maxDistance=450;
- globe.pointOfView({lat:48,lng:12,altitude:1.8});
+ globe.pointOfView({lat:30,lng:15,altitude:1.8});
 }
 document.getElementById('connect').addEventListener('click',()=>{connected=!connected;const s=document.getElementById('status');s.classList.toggle('connected',connected);s.querySelector('span').textContent=connected?'Демо: подключено':'VPN не подключён';choose(selected);notify(connected?'Демо-подключение включено':'Демо-подключение отключено')});
 window.addEventListener('resize',()=>{if(globe){const h=document.getElementById('globe');globe.width(h.clientWidth).height(h.clientHeight)}});
