@@ -9,7 +9,7 @@ function start(){
 if(typeof window.Globe!=='function'){notify('3D-глобус не загрузился. Проверь интернет и обнови страницу.');return}
 const host=document.getElementById('globe');
 globe=window.Globe()(host)
-.globeImageUrl('./earth-ocean.svg?v=2')
+.globeImageUrl('./earth-cartoon.svg?v=10')
 .backgroundColor('rgba(0,0,0,0)')
 .showAtmosphere(true).atmosphereColor('#80cdb0').atmosphereAltitude(0.075)
 .pointsData([{id:'nl',lat:places.nl.lat,lng:places.nl.lng},{id:'it',lat:places.it.lat,lng:places.it.lng}])
@@ -37,7 +37,7 @@ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
   .pathStroke(0.65)
   .pathResolution(2)
   .pathTransitionDuration(0);
- notify('Границы стран загружены');
+ notify('Текстура Земли и границы стран загружены');
 })
 .catch(error=>{console.error(error);notify('Ошибка карты: '+error.message)});
 globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=0.24;globe.controls().enableDamping=true;globe.controls().dampingFactor=0.08;globe.controls().minDistance=235;globe.controls().maxDistance=450;
