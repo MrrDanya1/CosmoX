@@ -24,8 +24,8 @@ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
  const countries=topo.feature(world,world.objects.countries).features;
  const borders=topo.mesh(world,world.objects.countries,(a,b)=>a!==b);
  globe.polygonsData(countries)
-  .polygonCapColor(()=>'#a5bd62')
-  .polygonSideColor(()=>'#758d43')
+  .polygonCapColor(()=>'rgba(0,0,0,0)')
+  .polygonSideColor(()=>'rgba(0,0,0,0)')
   .polygonAltitude(0.004)
   .polygonsTransitionDuration(0);
  const borderLines=borders.coordinates.map(coordinates=>({coordinates}));
