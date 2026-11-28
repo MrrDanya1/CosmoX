@@ -63,7 +63,7 @@ function decodeSubText(value){
  let text=String(value||'').trim();
  if(!text)return '';
  if(!text.includes('://')&&!text.startsWith('{')&&!text.startsWith('[')){
-  try{text=decodeURIComponent(escape(atob(text.replace(/\\s/g,''))))}catch(e){}
+  try{text=decodeURIComponent(escape(atob(text.replace(/\s/g,''))))}catch(e){}
  }
  return text;
 }
@@ -76,7 +76,7 @@ function parseVlessLine(line){
 }
 function parseImported(raw){
  const text=decodeSubText(raw);
- const links=text.split(/[\\r\\n]+/).map(x=>x.trim()).filter(x=>x.startsWith('vless://'));
+ const links=text.split(/[\r\n]+/).map(x=>x.trim()).filter(x=>x.startsWith('vless://'));
  if(links.length)return links.map(parseVlessLine).filter(Boolean);
  let data;try{data=JSON.parse(text)}catch(e){throw new Error('Не удалось распознать VLESS-ссылку или JSON')}
  const outbounds=Array.isArray(data)?data:(data.outbounds||data.config?.outbounds||[]);
@@ -94,7 +94,7 @@ async function detectServerCountry(host){
  if(countryCache[host])return countryCache[host];
  let ip=host.trim();
  try{
-  if(!/^\\d{1,3}(\\.\\d{1,3}){3}$/.test(ip)){
+  if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){
    const dns=await fetch('https://dns.google/resolve?name='+encodeURIComponent(ip)+'&type=A');
    if(!dns.ok)throw new Error('DNS lookup failed');
    const data=await dns.json();
@@ -131,7 +131,7 @@ function detectCountries(){
   if(changed){saveStore();renderSubscriptions()}
  });
 }
-function countryFlag(country){const m=String(country||'').match(/\\(([A-Z]{2})\\)/);if(!m)return '🌐';return String.fromCodePoint(...[...m[1]].map(c=>127397+c.charCodeAt(0)))}
+function countryFlag(country){const m=String(country||'').match(/\(([A-Z]{2})\)/);if(!m)return '🌐';return String.fromCodePoint(...[...m[1]].map(c=>127397+c.charCodeAt(0)))}
 function selectImported(si,vi){selectedImported={si,vi};const server=subscriptions[si].servers[vi];document.querySelectorAll('.imported-server').forEach((el,i)=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));const country=server.country||'Страна не определена';document.getElementById('connect').textContent='⚡ Выбран · '+(server.name||server.address||'VLESS')+' · '+country;notify('Выбран сервер: '+(server.name||server.address)+' · '+country)}
 function renderSubscriptions(){
  if(!subList)return;
