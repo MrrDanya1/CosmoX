@@ -1,9 +1,9 @@
 (function(){
 const toast=document.getElementById('toast');
-let selected='nl',connected=false,globe=null;
+let selected='nl',connected=false,globe=null,selectedImported=null;
 const places={nl:{name:'Нидерланды',lat:52.13,lng:5.29},it:{name:'Италия',lat:41.87,lng:12.56}};
 function notify(s){toast.textContent=s;toast.classList.add('show');clearTimeout(window._cosmoToast);window._cosmoToast=setTimeout(()=>toast.classList.remove('show'),2200)}
-function choose(id){selected=id;document.querySelectorAll('.server').forEach(e=>e.classList.toggle('selected',e.dataset.id===id));document.getElementById('connect').textContent=(connected?'✓ Подключено · ':'⚡ Подключить · ')+places[id].name;if(globe)globe.pointOfView({lat:30,lng:15,altitude:1.8},1000)}
+function choose(id){selected=id;document.querySelectorAll('.server').forEach(e=>e.classList.toggle('selected',e.dataset.id===id));selectedImported=null;document.getElementById('connect').textContent=(connected?'✓ Подключено · ':'⚡ Подключить · ')+places[id].name;if(globe)globe.pointOfView({lat:30,lng:15,altitude:1.8},1000)}
 document.querySelectorAll('.server').forEach(e=>e.addEventListener('click',()=>choose(e.dataset.id)));
 function makeEarthTexture(features){
  const w=2048,h=1024,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
@@ -120,6 +120,8 @@ function detectCountries(){
   if(changed){saveStore();renderSubscriptions()}
  });
 }
+function countryFlag(country){const m=String(country||'').match(/\\(([A-Z]{2})\\)/);if(!m)return '🌐';return String.fromCodePoint(...[...m[1]].map(c=>127397+c.charCodeAt(0)))}
+function selectImported(si,vi){selectedImported={si,vi};const server=subscriptions[si].servers[vi];document.querySelectorAll('.imported-server').forEach((el,i)=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));const country=server.country||'Страна не определена';document.getElementById('connect').textContent='⚡ Выбран · '+(server.name||server.address||'VLESS')+' · '+country;notify('Выбран сервер: '+(server.name||server.address)+' · '+country)}
 function renderSubscriptions(){
  if(!subList)return;
  document.getElementById('sub-count').textContent=subscriptions.length+' ПОДПИСОК';
@@ -132,13 +134,13 @@ function renderSubscriptions(){
   const count=document.createElement('span');count.className='subscription-count';count.textContent=sub.servers.length+' серверов';
   head.append(title,count);card.append(head);
   sub.servers.forEach((server,vi)=>{
-   const row=document.createElement('div');row.className='imported-server';
+   const row=document.createElement('div');row.className='imported-server'+(selectedImported&&selectedImported.si===si&&selectedImported.vi===vi?' chosen':'');row.dataset.key=si+'-'+vi;row.tabIndex=0;row.setAttribute('role','button');row.addEventListener('click',()=>selectImported(si,vi));
    const info=document.createElement('div');info.className='imported-info';
-   const nm=document.createElement('div');nm.className='imported-name';nm.textContent=server.name||server.address||'VLESS сервер';
+   const nm=document.createElement('div');nm.className='imported-name';nm.textContent=countryFlag(server.country)+'  '+(server.name||server.address||'VLESS сервер');
    const meta=document.createElement('div');meta.className='imported-meta';meta.textContent=(server.address||'Адрес неизвестен')+':'+(server.port||443)+' · VLESS'+(server.country?' · '+server.country:' · Страна определяется…');
    info.append(nm,meta);
    const ping=document.createElement('span');ping.className='imported-ping';ping.textContent='— мс';
-   const test=document.createElement('button');test.className='tiny-action';test.textContent='Пинг';test.addEventListener('click',()=>notify('Для реального VLESS-пинга нужен серверный TCP-тест или VPN-клиент.'));
+   const test=document.createElement('button');test.className='tiny-action';test.textContent='Пинг';test.addEventListener('click',e=>{e.stopPropagation();notify('Для реального VLESS-пинга нужен серверный TCP-тест или VPN-клиент.')});
    row.append(info,ping,test);card.append(row);
   });
   const actions=document.createElement('div');actions.className='subscription-actions';
