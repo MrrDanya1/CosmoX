@@ -88,6 +88,38 @@ function parseImported(raw){
  if(!servers.length)throw new Error('В JSON не найден outbound с protocol: vless');
  return servers;
 }
+const countryCache={};
+async function detectServerCountry(host){
+ if(!host)return '';
+ if(countryCache[host])return countryCache[host];
+ try{
+  let ip=host;
+  if(!/^\\d{1,3}(\\.\\d{1,3}){3}$/.test(host)){
+   const dns=await fetch('https://dns.google/resolve?name='+encodeURIComponent(host)+'&type=A');
+   if(!dns.ok)throw new Error('DNS lookup failed');
+   const data=await dns.json();ip=data.Answer?.find(a=>a.type===1)?.data;
+  }
+  if(!ip)return '';
+  const response=await fetch('https://ipwho.is/'+encodeURIComponent(ip));
+  if(!response.ok)throw new Error('Geo lookup failed');
+  const geo=await response.json();
+  const country=geo.success?((geo.country||'')+(geo.country_code?' ('+geo.country_code+')':'')):'';
+  countryCache[host]=country;
+  return country;
+ }catch(error){console.warn('Country lookup failed for',host,error);return ''}
+}
+function detectCountries(){
+ subscriptions.forEach(async sub=>{
+  let changed=false;
+  for(const server of sub.servers){
+   if(!server.country&&server.address){
+    const country=await detectServerCountry(server.address);
+    if(country){server.country=country;changed=true}
+   }
+  }
+  if(changed){saveStore();renderSubscriptions()}
+ });
+}
 function renderSubscriptions(){
  if(!subList)return;
  document.getElementById('sub-count').textContent=subscriptions.length+' ПОДПИСОК';
@@ -103,7 +135,7 @@ function renderSubscriptions(){
    const row=document.createElement('div');row.className='imported-server';
    const info=document.createElement('div');info.className='imported-info';
    const nm=document.createElement('div');nm.className='imported-name';nm.textContent=server.name||server.address||'VLESS сервер';
-   const meta=document.createElement('div');meta.className='imported-meta';meta.textContent=(server.address||'Адрес неизвестен')+':'+(server.port||443)+' · VLESS';
+   const meta=document.createElement('div');meta.className='imported-meta';meta.textContent=(server.address||'Адрес неизвестен')+':'+(server.port||443)+' · VLESS'+(server.country?' · '+server.country:' · Страна определяется…');
    info.append(nm,meta);
    const ping=document.createElement('span');ping.className='imported-ping';ping.textContent='— мс';
    const test=document.createElement('button');test.className='tiny-action';test.textContent='Пинг';test.addEventListener('click',()=>notify('Для реального VLESS-пинга нужен серверный TCP-тест или VPN-клиент.'));
@@ -127,7 +159,7 @@ async function importSubscription(){
  const servers=parseImported(raw);
  const name=sourceUrl?new URL(sourceUrl).hostname:(servers.length===1?servers[0].name:'Импортированная подписка');
  subscriptions.push({id:Date.now(),name,url:sourceUrl,servers,updatedAt:Date.now()});
- saveStore();renderSubscriptions();importPanel.hidden=true;document.getElementById('sub-url').value='';document.getElementById('sub-json').value='';
+ saveStore();renderSubscriptions();detectCountries();importPanel.hidden=true;document.getElementById('sub-url').value='';document.getElementById('sub-json').value='';
  notify('Добавлено серверов: '+servers.length);
 }
 async function refreshSubscription(index,button){
