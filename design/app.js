@@ -9,11 +9,11 @@ function start(){
 if(typeof window.Globe!=='function'){notify('3D-глобус не загрузился. Проверь интернет и обнови страницу.');return}
 const host=document.getElementById('globe');
 globe=window.Globe()(host)
-.globeImageUrl('./earth-painted-lite.svg?v=1')
-.polygonCapColor(()=>'rgba(0,0,0,0)')
-.polygonSideColor(()=>'rgba(0,0,0,0)')
-.polygonStrokeColor(()=>'rgba(226,239,190,0.82)')
-.polygonAltitude(0.002)
+.globeImageUrl('./earth-ocean.svg?v=1')
+.polygonCapColor(()=>'#9fb85c')
+.polygonSideColor(()=>'#71883e')
+.polygonStrokeColor(()=>'#526b32')
+.polygonAltitude(0.006)
 .polygonsTransitionDuration(0)
 
 .backgroundColor('rgba(0,0,0,0)')
@@ -25,7 +25,7 @@ globe=window.Globe()(host)
 globe.width(host.clientWidth).height(host.clientHeight);
 fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
 .then(r=>{if(!r.ok)throw new Error('countries');return r.json()})
-.then(world=>{if(window.topojson){const countries=window.topojson.feature(world,world.objects.countries).features;globe.polygonsData(countries)}})
+.then(world=>{const topo=window.topojson||window.topojsonClient;if(!topo)throw new Error('topojson missing');const countries=topo.feature(world,world.objects.countries).features;globe.polygonsData(countries);})
 .catch(()=>notify('Не удалось загрузить границы стран'));
 globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=0.24;globe.controls().enableDamping=true;globe.controls().dampingFactor=0.08;globe.controls().minDistance=235;globe.controls().maxDistance=450;
 globe.pointOfView({lat:48,lng:12,altitude:1.8});
