@@ -9,8 +9,9 @@ function makeEarthTexture(features){
  const w=2048,h=1024,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
  const ctx=canvas.getContext('2d');
  const ocean=ctx.createLinearGradient(0,0,0,h);ocean.addColorStop(0,'#69c0b3');ocean.addColorStop(.52,'#49aa9d');ocean.addColorStop(1,'#328d83');ctx.fillStyle=ocean;ctx.fillRect(0,0,w,h);
- const projection=d3.geoEquirectangular().scale(w/(2*Math.PI)).translate([w/2,h/2]);
- const path=d3.geoPath(projection,ctx);
+ const geo=window.d3;if(!geo||!geo.geoEquirectangular)throw new Error('Не загрузилась библиотека географической карты');
+ const projection=geo.geoEquirectangular().scale(w/(2*Math.PI)).translate([w/2,h/2]);
+ const path=geo.geoPath(projection,ctx);
  const shades=['#c5df9a','#b8d78e','#c9df9e','#aed18a','#d1dda0','#b6d59a'];
  ctx.save();
  features.forEach((feature,i)=>{
@@ -24,8 +25,7 @@ function makeEarthTexture(features){
  const cool=ctx.createRadialGradient(1460,330,10,1460,330,270);cool.addColorStop(0,'rgba(232,222,167,.15)');cool.addColorStop(1,'rgba(232,222,167,0)');ctx.fillStyle=cool;ctx.fillRect(0,0,w,h);
  ctx.restore();
  // Subtle polar ice over the Arctic Ocean; avoids the false circular seam.
- ctx.beginPath();path(d3.geoCircle().center([0,90]).radius(13)());
- ctx.fillStyle='rgba(221,239,205,.72)';ctx.fill();
+ ctx.beginPath();// Keep the Arctic ocean continuous; no artificial polar circle is drawn.
  return canvas.toDataURL('image/png');
 }
 function start(){
