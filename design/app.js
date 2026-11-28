@@ -52,5 +52,98 @@ function start(){
 }
 document.getElementById('connect').addEventListener('click',()=>{connected=!connected;const s=document.getElementById('status');s.classList.toggle('connected',connected);s.querySelector('span').textContent=connected?'Демо: подключено':'VPN не подключён';choose(selected);notify(connected?'Демо-подключение включено':'Демо-подключение отключено')});
 window.addEventListener('resize',()=>{if(globe){const h=document.getElementById('globe');globe.width(h.clientWidth).height(h.clientHeight)}});
+
+const STORE_KEY='cosmox.subscriptions.v1';
+let subscriptions=[];
+try{subscriptions=JSON.parse(localStorage.getItem(STORE_KEY)||'[]')}catch(e){subscriptions=[]}
+const subList=document.getElementById('subscriptions-list');
+const importPanel=document.getElementById('import-panel');
+function saveStore(){localStorage.setItem(STORE_KEY,JSON.stringify(subscriptions))}
+function decodeSubText(value){
+ let text=String(value||'').trim();
+ if(!text)return '';
+ if(!text.includes('://')&&!text.startsWith('{')&&!text.startsWith('[')){
+  try{text=decodeURIComponent(escape(atob(text.replace(/\\s/g,''))))}catch(e){}
+ }
+ return text;
+}
+function parseVlessLine(line){
+ try{
+  const u=new URL(line.trim());if(u.protocol!=='vless:')return null;
+  const name=decodeURIComponent((u.hash||'').slice(1))||u.hostname;
+  return {name,protocol:'VLESS',address:u.hostname,port:Number(u.port||443),link:line.trim(),country:'',id:u.username||'',sni:u.searchParams.get('sni')||'',type:u.searchParams.get('type')||'tcp'};
+ }catch(e){return null}
+}
+function parseImported(raw){
+ const text=decodeSubText(raw);
+ const links=text.split(/[\\r\\n]+/).map(x=>x.trim()).filter(x=>x.startsWith('vless://'));
+ if(links.length)return links.map(parseVlessLine).filter(Boolean);
+ let data;try{data=JSON.parse(text)}catch(e){throw new Error('Не удалось распознать VLESS-ссылку или JSON')}
+ const outbounds=Array.isArray(data)?data:(data.outbounds||data.config?.outbounds||[]);
+ const servers=outbounds.filter(o=>o&&String(o.protocol||'').toLowerCase()==='vless').flatMap(o=>{
+  const v=(o.settings?.vnext||[]);return v.flatMap(node=>(node.users||[]).map(user=>({
+   name:o.tag||node.address,protocol:'VLESS',address:node.address,port:Number(node.port||443),id:user.id||'',country:'',type:o.streamSettings?.network||'tcp',sni:o.streamSettings?.tlsSettings?.serverName||o.streamSettings?.realitySettings?.serverName||'',json:JSON.stringify(o)
+  })));
+ });
+ if(!servers.length)throw new Error('В JSON не найден outbound с protocol: vless');
+ return servers;
+}
+function renderSubscriptions(){
+ if(!subList)return;
+ document.getElementById('sub-count').textContent=subscriptions.length+' ПОДПИСОК';
+ if(!subscriptions.length){subList.innerHTML='<div class="empty-subs">Пока нет подписок. Добавь ссылку или VLESS JSON.</div>';return}
+ subList.innerHTML='';
+ subscriptions.forEach((sub,si)=>{
+  const card=document.createElement('article');card.className='subscription-card';
+  const head=document.createElement('div');head.className='subscription-head';
+  const title=document.createElement('div');title.className='subscription-name';title.textContent=sub.name||'Моя подписка';
+  const count=document.createElement('span');count.className='subscription-count';count.textContent=sub.servers.length+' серверов';
+  head.append(title,count);card.append(head);
+  sub.servers.forEach((server,vi)=>{
+   const row=document.createElement('div');row.className='imported-server';
+   const info=document.createElement('div');info.className='imported-info';
+   const nm=document.createElement('div');nm.className='imported-name';nm.textContent=server.name||server.address||'VLESS сервер';
+   const meta=document.createElement('div');meta.className='imported-meta';meta.textContent=(server.address||'Адрес неизвестен')+':'+(server.port||443)+' · VLESS';
+   info.append(nm,meta);
+   const ping=document.createElement('span');ping.className='imported-ping';ping.textContent='— мс';
+   const test=document.createElement('button');test.className='tiny-action';test.textContent='Пинг';test.addEventListener('click',()=>notify('Для реального VLESS-пинга нужен серверный TCP-тест или VPN-клиент.'));
+   row.append(info,ping,test);card.append(row);
+  });
+  const actions=document.createElement('div');actions.className='subscription-actions';
+  if(sub.url){const upd=document.createElement('button');upd.className='secondary-button';upd.textContent='↻ Обновить';upd.addEventListener('click',()=>refreshSubscription(si,upd));actions.append(upd)}
+  const del=document.createElement('button');del.className='secondary-button danger-button';del.textContent='Удалить';del.addEventListener('click',()=>{subscriptions.splice(si,1);saveStore();renderSubscriptions();notify('Подписка удалена')});actions.append(del);
+  card.append(actions);subList.append(card);
+ });
+}
+async function importSubscription(){
+ const url=document.getElementById('sub-url').value.trim();
+ const pasted=document.getElementById('sub-json').value.trim();
+ if(!url&&!pasted){notify('Вставь ссылку или конфиг');return}
+ let raw=pasted,sourceUrl='';
+ if(url){
+  if(url.startsWith('vless://'))raw=url;
+  else{sourceUrl=url;try{const response=await fetch(url);if(!response.ok)throw new Error('HTTP '+response.status);raw=await response.text()}catch(e){if(!pasted)throw new Error('Не удалось загрузить ссылку. Возможно, сервер запрещает CORS. Вставь содержимое подписки вручную.');}}
+ }
+ const servers=parseImported(raw);
+ const name=sourceUrl?new URL(sourceUrl).hostname:(servers.length===1?servers[0].name:'Импортированная подписка');
+ subscriptions.push({id:Date.now(),name,url:sourceUrl,servers,updatedAt:Date.now()});
+ saveStore();renderSubscriptions();importPanel.hidden=true;document.getElementById('sub-url').value='';document.getElementById('sub-json').value='';
+ notify('Добавлено серверов: '+servers.length);
+}
+async function refreshSubscription(index,button){
+ const sub=subscriptions[index];if(!sub?.url)return;
+ button.disabled=true;button.textContent='Обновление…';
+ try{
+  const response=await fetch(sub.url,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
+  const servers=parseImported(await response.text());if(!servers.length)throw new Error('Подписка пуста');
+  sub.servers=servers;sub.updatedAt=Date.now();saveStore();renderSubscriptions();notify('Подписка обновлена: '+servers.length+' серверов');
+ }catch(e){notify('Не удалось обновить: '+e.message)}
+ finally{button.disabled=false;button.textContent='↻ Обновить'}
+}
+document.getElementById('open-import')?.addEventListener('click',()=>{importPanel.hidden=!importPanel.hidden});
+document.getElementById('cancel-import')?.addEventListener('click',()=>{importPanel.hidden=true});
+document.getElementById('save-import')?.addEventListener('click',async()=>{const b=document.getElementById('save-import');b.disabled=true;try{await importSubscription()}catch(e){notify(e.message)}finally{b.disabled=false}});
+renderSubscriptions();
+
 start();choose('nl');
 })();
