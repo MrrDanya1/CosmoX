@@ -32,8 +32,11 @@ function start(){
  if(typeof window.Globe!=='function'){notify('3D-глобус не загрузился. Проверь интернет и обнови страницу.');return}
  const host=document.getElementById('globe');
  globe=window.Globe()(host).backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#80cdb0').atmosphereAltitude(0.075)
- .pointsData([{id:'nl',lat:places.nl.lat,lng:places.nl.lng},{id:'it',lat:places.it.lat,lng:places.it.lng}])
- .pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.018).pointRadius(0.32).pointResolution(16).onPointClick(p=>choose(p.id));
+ .pointsData([{id:'nl',name:'Нидерланды',lat:places.nl.lat,lng:places.nl.lng},{id:'it',name:'Италия',lat:places.it.lat,lng:places.it.lng}])
+ .pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.018).pointRadius(0.32).pointResolution(16)
+ .labelsData([{name:'Нидерланды',lat:places.nl.lat,lng:places.nl.lng},{name:'Италия',lat:places.it.lat,lng:places.it.lng}])
+ .labelText('name').labelLat('lat').labelLng('lng').labelAltitude(0.045).labelSize(0.72)
+ .labelDotRadius(0).labelColor(()=> '#f2f7ef').labelResolution(2).onPointClick(p=>choose(p.id));
  globe.width(host.clientWidth).height(host.clientHeight);
  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
  .then(r=>{if(!r.ok)throw new Error('countries HTTP '+r.status);return r.json()})
