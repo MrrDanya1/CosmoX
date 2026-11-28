@@ -9,7 +9,7 @@ function start(){
 if(typeof window.Globe!=='function'){notify('3D-глобус не загрузился. Проверь интернет и обнови страницу.');return}
 const host=document.getElementById('globe');
 globe=window.Globe()(host)
-.globeImageUrl('./earth-cartoon.svg')
+.globeImageUrl('./earth-flat-v2.svg?v=2')
 
 .backgroundColor('rgba(0,0,0,0)')
 .showAtmosphere(true).atmosphereColor('#80cdb0').atmosphereAltitude(0.075)
