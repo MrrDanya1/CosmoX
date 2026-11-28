@@ -5,28 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b08">
 <title>CosmoX Globe</title>
-<style>
-:root{color-scheme:dark;--bg:#070b08;--panel:#111a13;--line:#26372a;--green:#a4ff45;--muted:#91a08f;--white:#f2f7ef}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#20351d 0,transparent 48%),var(--bg);color:var(--white);font-family:Inter,system-ui,Arial,sans-serif}
-.app{width:min(100%,560px);min-height:100vh;margin:auto;padding:18px 16px 32px}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border:1px solid #477332;border-radius:13px;background:#142315;display:grid;place-items:center;color:var(--green);font-size:25px;font-weight:950}.brand-name{font-size:23px;font-weight:900;letter-spacing:-1px}.brand-name span{color:var(--green)}
-.eyebrow{font-size:10px;font-weight:850;letter-spacing:2px;color:var(--green);margin:0 0 7px}.heading{font-size:27px;letter-spacing:-1px;margin:0}.sub{color:var(--muted);font-size:12px;margin:7px 0 0}
-.status{display:flex;align-items:center;gap:8px;width:max-content;margin:17px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:30px;color:#aab8a8;font-size:11px;background:#0d140f}.status i{width:7px;height:7px;border-radius:50%;background:#7d8b7c}.status.connected{color:var(--green);border-color:#42632d}.status.connected i{background:var(--green)}
-.globe-wrap{height:390px;position:relative;display:grid;place-items:center;margin:0 -8px;overflow:hidden}
-#globe{position:relative;width:min(88vw,370px);height:min(88vw,370px);max-width:370px;max-height:370px;z-index:1;cursor:grab}
-#globe:active{cursor:grabbing}#globe canvas{display:block;outline:none}
-.globe-halo{position:absolute;width:300px;height:300px;border-radius:50%;background:#8dff3520;filter:blur(42px);pointer-events:none}
-.globe-help{position:absolute;top:10px;left:0;right:0;text-align:center;color:#8da18b;font-size:10px;z-index:2;pointer-events:none}
-.globe-caption{position:absolute;bottom:2px;color:#789078;font-size:9px;letter-spacing:1.5px;z-index:2;pointer-events:none}
-.section{margin-top:16px}.section-top{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}.section-title{font-size:15px;font-weight:850}.count{font-size:10px;color:var(--muted)}
-.servers{display:grid;gap:8px}.server{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(110deg,#141e16,#0e1510);cursor:pointer}.server.selected{border-color:#80c94a;background:linear-gradient(110deg,#1c2b19,#121d14);box-shadow:inset 3px 0 var(--green)}
-.flag{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:25px;background:#1a291c}.server-info{flex:1;min-width:0}.server-name{font-size:13px;font-weight:850}.server-desc{font-size:10px;color:var(--muted);margin-top:4px}.ping{font-size:11px;color:var(--green);font-weight:850;white-space:nowrap}.radio{width:17px;height:17px;border:1px solid #667467;border-radius:50%;display:grid;place-items:center}.selected .radio{border-color:var(--green)}.selected .radio:after{content:"";width:9px;height:9px;border-radius:50%;background:var(--green)}
-.connect{width:100%;margin-top:13px;padding:15px;border:0;border-radius:15px;background:linear-gradient(100deg,#aaff4b,#80df2c);color:#10190b;font-size:13px;font-weight:950;cursor:pointer}.note{margin:12px 4px 0;color:#718172;font-size:9px;line-height:1.5;text-align:center}
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#1a2a19;border:1px solid #537b38;color:var(--green);padding:11px 15px;border-radius:12px;font-size:11px;transition:.2s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
-.error{position:absolute;z-index:4;bottom:35px;left:10%;right:10%;padding:10px;border:1px solid #714b35;border-radius:10px;background:#20150f;color:#ffd2a8;text-align:center;font-size:11px}
-@media(min-width:700px){body{padding:24px 0}.app{border:1px solid #1b2b1d;border-radius:28px;min-height:calc(100vh - 48px);background:#090f0b;box-shadow:0 20px 90px #0008}.globe-wrap{height:420px}}
-@media(max-width:370px){.globe-wrap{height:320px}#globe{width:290px;height:290px}}
-</style>
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <main class="app">
@@ -46,35 +25,5 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 </section>
 </main><div class="toast" id="toast"></div>
 <script src="https://unpkg.com/globe.gl@2.45.0"></script>
-<script>
-(function(){
-const toast=document.getElementById('toast');
-let selected='nl',connected=false,globe=null;
-const places={nl:{name:'Нидерланды',lat:52.13,lng:5.29},it:{name:'Италия',lat:41.87,lng:12.56}};
-function notify(s){toast.textContent=s;toast.classList.add('show');clearTimeout(window._cosmoToast);window._cosmoToast=setTimeout(()=>toast.classList.remove('show'),2200)}
-function choose(id){selected=id;document.querySelectorAll('.server').forEach(e=>e.classList.toggle('selected',e.dataset.id===id));document.getElementById('connect').textContent=(connected?'✓ Подключено · ':'⚡ Подключить · ')+places[id].name;if(globe)globe.pointOfView({lat:places[id].lat,lng:places[id].lng,altitude:1.65},1000)}
-document.querySelectorAll('.server').forEach(e=>e.addEventListener('click',()=>choose(e.dataset.id)));
-function start(){
-if(typeof window.Globe!=='function'){notify('3D-глобус не загрузился. Проверь интернет и обнови страницу.');return}
-const host=document.getElementById('globe');
-globe=window.Globe()(host)
-.globeImageUrl('https://unpkg.com/three-globe@2.41.12/example/img/earth-blue-marble.jpg')
-.bumpImageUrl('https://unpkg.com/three-globe@2.41.12/example/img/earth-topology.png')
-.backgroundColor('rgba(0,0,0,0)')
-.showAtmosphere(true).atmosphereColor('#8cff55').atmosphereAltitude(0.19)
-.showGraticules(true)
-.pointsData([{id:'nl',lat:places.nl.lat,lng:places.nl.lng},{id:'it',lat:places.it.lat,lng:places.it.lng}])
-.pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.035).pointRadius(0.48).pointResolution(24)
-.ringsData([{lat:places.nl.lat,lng:places.nl.lng},{lat:places.it.lat,lng:places.it.lng}])
-.ringLat('lat').ringLng('lng').ringColor(()=>t=> 'rgba(164,255,69,'+(1-t)+')').ringMaxRadius(3).ringPropagationSpeed(1.5).ringRepeatPeriod(1100)
-.onPointClick(p=>choose(p.id));
-globe.width(host.clientWidth).height(host.clientHeight);
-globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=0.38;globe.controls().enableDamping=true;globe.controls().dampingFactor=0.08;globe.controls().minDistance=145;globe.controls().maxDistance=450;
-globe.pointOfView({lat:48,lng:12,altitude:1.8});
-}
-document.getElementById('connect').addEventListener('click',()=>{connected=!connected;const s=document.getElementById('status');s.classList.toggle('connected',connected);s.querySelector('span').textContent=connected?'Демо: подключено':'VPN не подключён';choose(selected);notify(connected?'Демо-подключение включено':'Демо-подключение отключено')});
-window.addEventListener('resize',()=>{if(globe){const h=document.getElementById('globe');globe.width(h.clientWidth).height(h.clientHeight)}});
-start();choose('nl');
-})();
-</script>
+<script src="./app.js" defer></script>
 </body></html>
