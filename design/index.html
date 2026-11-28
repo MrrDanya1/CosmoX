@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b08">
+<title>CosmoX Globe — дизайн</title>
+<style>
+:root{color-scheme:dark;--bg:#070b08;--panel:#101812;--panel2:#142018;--line:#26372a;--green:#9cff35;--muted:#8b9b8c;--white:#f2f7ef}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#20351d 0,transparent 46%),var(--bg);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+button{font:inherit}.app{width:min(100%,520px);min-height:100vh;margin:auto;padding:20px 16px 34px}
+header{display:flex;align-items:center;justify-content:space-between;margin:3px 2px 20px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border:1px solid #38612b;border-radius:13px;background:linear-gradient(145deg,#172b17,#0c160e);display:grid;place-items:center;color:var(--green);font-size:25px;font-weight:950;box-shadow:0 0 24px #8cff3518}.brand-name{font-size:23px;font-weight:900;letter-spacing:-1px}.brand-name span{color:var(--green)}.head-actions{display:flex;gap:8px}.icon-btn{width:39px;height:39px;border:1px solid var(--line);border-radius:12px;background:#111a13;color:var(--green);font-size:18px;cursor:pointer}
+.eyebrow{font-size:10px;font-weight:850;letter-spacing:2px;color:var(--green);margin:0 0 7px}.heading{font-size:27px;letter-spacing:-1px;margin:0}.sub{color:var(--muted);font-size:12px;margin:7px 0 0}.status{display:flex;align-items:center;gap:8px;width:max-content;margin:17px 0 5px;padding:8px 12px;border:1px solid var(--line);border-radius:30px;color:#aab8a8;font-size:11px;background:#0d140f}.status i{width:7px;height:7px;border-radius:50%;background:#7d8b7c}.status.connected{color:var(--green);border-color:#42632d}.status.connected i{background:var(--green);box-shadow:0 0 10px var(--green)}
+.globe-wrap{height:350px;position:relative;display:grid;place-items:center;margin:0 -8px 5px;overflow:hidden}.globe-halo{position:absolute;width:310px;height:310px;border-radius:50%;background:#8dff3510;filter:blur(35px)}.globe{position:relative;width:min(78vw,310px);height:min(78vw,310px);max-width:310px;max-height:310px;border-radius:50%;overflow:hidden;border:1px solid #75c93c88;background:radial-gradient(circle at 34% 28%,#173b28 0,#0b241a 43%,#07130e 72%);box-shadow:inset -30px -12px 50px #000b,inset 15px 8px 35px #8cff3522,0 0 0 7px #122116,0 0 0 8px #2b4528,0 0 48px #83ff352b}
+.globe:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(90deg,transparent 0 38px,#82d64c25 39px 40px),repeating-linear-gradient(0deg,transparent 0 38px,#82d64c25 39px 40px);border-radius:50%;transform:scaleX(.88);mask-image:radial-gradient(ellipse,#000 50%,transparent 73%)}
+.globe:after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(105deg,transparent 38%,#020805a8 100%),radial-gradient(ellipse at 38% 30%,transparent 20%,#01060499 100%);pointer-events:none}
+.continents{position:absolute;inset:0;width:100%;height:100%;opacity:.83;filter:drop-shadow(0 0 5px #6dff3a66);animation:drift 38s linear infinite}
+@keyframes drift{from{transform:translateX(-1%)}to{transform:translateX(1%)}}
+.orbit{position:absolute;width:365px;height:125px;border:1px solid #9cff354f;border-radius:50%;transform:rotate(-19deg);pointer-events:none;box-shadow:0 0 12px #9cff3510}.orbit.two{width:350px;height:102px;transform:rotate(57deg);opacity:.45}
+.marker{position:absolute;z-index:3;display:flex;align-items:center;gap:6px;cursor:pointer;border:1px solid #8bff6b88;background:#0b160feF;border-radius:30px;padding:6px 9px 6px 6px;color:var(--white);font-size:10px;font-weight:800;box-shadow:0 0 18px #9cff3530;transition:.2s}.marker:active{transform:scale(.95)}.marker .dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#17301a;border:1px solid var(--green);font-size:13px}.marker.nl{top:33%;left:13%}.marker.it{top:57%;right:9%}.marker.active{background:#20371b;border-color:var(--green);box-shadow:0 0 23px #9cff3560}
+.globe-caption{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#789078;font-size:9px;letter-spacing:1.5px}
+.section{margin-top:17px}.section-top{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}.section-title{font-size:15px;font-weight:850}.count{font-size:10px;color:var(--muted)}
+.servers{display:grid;gap:8px}.server{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(110deg,#141e16,#0e1510);cursor:pointer;transition:.18s}.server.selected{border-color:#80c94a;background:linear-gradient(110deg,#1c2b19,#121d14);box-shadow:inset 3px 0 var(--green)}.flag{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:25px;background:#1a291c}.server-info{flex:1;min-width:0}.server-name{font-size:13px;font-weight:850}.server-desc{font-size:10px;color:var(--muted);margin-top:4px}.ping{font-size:11px;color:var(--green);font-weight:850;white-space:nowrap}.radio{width:17px;height:17px;border:1px solid #667467;border-radius:50%;display:grid;place-items:center}.selected .radio{border-color:var(--green)}.selected .radio:after{content:"";width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.connect{width:100%;margin-top:13px;padding:15px;border:0;border-radius:15px;background:linear-gradient(100deg,#aaff4b,#80df2c);color:#10190b;font-size:13px;font-weight:950;letter-spacing:.3px;box-shadow:0 8px 28px #8cff3522;cursor:pointer}.connect:active{transform:scale(.99)}.note{margin:12px 4px 0;color:#718172;font-size:9px;line-height:1.5;text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#1a2a19;border:1px solid #537b38;color:var(--green);padding:11px 15px;border-radius:12px;font-size:11px;transition:.2s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:700px){body{padding:24px 0}.app{border:1px solid #1b2b1d;border-radius:28px;min-height:calc(100vh - 48px);background:#090f0b;box-shadow:0 20px 90px #0008}.globe-wrap{height:380px}.globe{width:320px;height:320px}}
+@media(max-width:370px){.globe-wrap{height:310px}.globe{width:260px;height:260px}.marker.nl{left:3%}.marker.it{right:1%}.marker{font-size:9px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="brand"><div class="logo">X</div><div class="brand-name">Cosmo<span>X</span></div></div><div class="head-actions"><button class="icon-btn" id="refresh" aria-label="Обновить">↻</button><button class="icon-btn" id="settings" aria-label="Настройки">⚙</button></div></header>
+<p class="eyebrow">COSMOX NETWORK</p><h1 class="heading">Выбери свою точку<br>на планете</h1><p class="sub">Твои VPN-серверы на интерактивном глобусе</p>
+<div class="status" id="status"><i></i><span>VPN не подключён</span></div>
+<section class="globe-wrap" aria-label="Глобус с серверами">
+<div class="globe-halo"></div><div class="orbit"></div><div class="orbit two"></div>
+<div class="globe" id="globe">
+<svg class="continents" viewBox="0 0 320 320" aria-hidden="true">
+<g fill="#4d9d4c" stroke="#7ee35c" stroke-width="1.1">
+<path d="M37 73l20-19 24 2 9 13 22 5 9 16-10 14-18 2-8 17-17 4-5 20-16-3-7-19-17-10 5-18-10-12z"/>
+<path d="M104 163l18 5 13 21-4 23-10 18-3 27-12 21-8-18-2-26-12-17 5-25z"/>
+<path d="M151 68l17-12 19 6 8 15 24 3 12 13-9 12-18-2-7 12-15 2-8-13-19-3-9-17z"/>
+<path d="M171 120l20-13 22 5 15 14 19 3 10 18-10 13-19-3-12 14-15-6-10-19-18-5z"/>
+<path d="M214 177l17-5 17 10 8 20-12 21-13-3-8-17-14-8z"/>
+<path d="M262 121l15-7 13 9-5 18-16 5-10-11z"/>
+</g></svg>
+</div>
+<button class="marker nl active" data-id="nl"><span class="dot">🇳🇱</span>Нидерланды</button><button class="marker it" data-id="it"><span class="dot">🇮🇹</span>Италия</button>
+<div class="globe-caption">EARTH NETWORK · LIVE NODES</div>
+</section>
+<section class="section"><div class="section-top"><div class="section-title">Серверы на карте</div><div class="count" id="count">2 СЕРВЕРА</div></div>
+<div class="servers" id="servers">
+<div class="server selected" data-id="nl"><div class="flag">🇳🇱</div><div class="server-info"><div class="server-name">Нидерланды</div><div class="server-desc">VLESS · Reality</div></div><div class="ping">42 мс</div><div class="radio"></div></div>
+<div class="server" data-id="it"><div class="flag">🇮🇹</div><div class="server-info"><div class="server-name">Италия</div><div class="server-desc">VLESS · Reality</div></div><div class="ping">68 мс</div><div class="radio"></div></div>
+</div>
+<button class="connect" id="connect">⚡ Подключить</button><p class="note">Дизайн-прототип CosmoX Globe. Показанные серверы и задержка — демонстрационные данные.</p>
+</section>
+</main><div class="toast" id="toast"></div>
+<script>
+const toast=document.getElementById('toast');let selected='nl',connected=false;
+function notify(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.classList.remove('show'),2100)}
+function choose(id){selected=id;document.querySelectorAll('.server,.marker').forEach(el=>el.classList.toggle('selected',el.classList.contains('server')&&el.dataset.id===id));document.querySelectorAll('.marker').forEach(el=>el.classList.toggle('active',el.dataset.id===id));const names={nl:'Нидерланды',it:'Италия'};document.getElementById('connect').textContent=connected?'✓ Подключено · '+names[id]:'⚡ Подключить · '+names[id]}
+document.querySelectorAll('.server,.marker').forEach(el=>el.addEventListener('click',()=>choose(el.dataset.id)));
+document.getElementById('connect').addEventListener('click',()=>{connected=!connected;const status=document.getElementById('status');status.classList.toggle('connected',connected);status.querySelector('span').textContent=connected?'Демо: подключено':'VPN не подключён';document.getElementById('connect').textContent=connected?'Отключить':'⚡ Подключить · '+(selected==='nl'?'Нидерланды':'Италия');notify(connected?'Демонстрация подключения':'Демо-подключение отключено')});
+document.getElementById('refresh').addEventListener('click',()=>notify('Список серверов обновлён (демо)'));
+document.getElementById('settings').addEventListener('click',()=>notify('Настройки появятся в следующей версии'));
+choose('nl');
+</script>
+</body></html>
