@@ -8,20 +8,24 @@ document.querySelectorAll('.server').forEach(e=>e.addEventListener('click',()=>c
 function makeEarthTexture(features){
  const w=2048,h=1024,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
  const ctx=canvas.getContext('2d');
- const ocean=ctx.createLinearGradient(0,0,0,h);ocean.addColorStop(0,'#65b9ae');ocean.addColorStop(.52,'#48a99d');ocean.addColorStop(1,'#328d83');ctx.fillStyle=ocean;ctx.fillRect(0,0,w,h);
+ const ocean=ctx.createLinearGradient(0,0,0,h);ocean.addColorStop(0,'#69c0b3');ocean.addColorStop(.52,'#49aa9d');ocean.addColorStop(1,'#328d83');ctx.fillStyle=ocean;ctx.fillRect(0,0,w,h);
+ const projection=d3.geoEquirectangular().scale(w/(2*Math.PI)).translate([w/2,h/2]);
+ const path=d3.geoPath(projection,ctx);
  const shades=['#c5df9a','#b8d78e','#c9df9e','#aed18a','#d1dda0','#b6d59a'];
- function traceRing(ring){ctx.beginPath();ring.forEach((p,i)=>{const x=(p[0]+180)/360*w,y=(90-p[1])/180*h;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath()}
+ ctx.save();
  features.forEach((feature,i)=>{
-  const g=feature.geometry;if(!g)return;const polygons=g.type==='Polygon'?[g.coordinates]:g.coordinates;
-  polygons.forEach(poly=>{poly.forEach(traceRing);ctx.fillStyle=shades[(Number(feature.id||i)*7+i)%shades.length];ctx.fill('evenodd')});
+  ctx.beginPath();path(feature);
+  ctx.fillStyle=shades[(Number(feature.id||i)*7+i)%shades.length];
+  ctx.fill();
  });
- // Soft, simplified warm terrain accents, clipped to the real land shapes.
- ctx.save();ctx.beginPath();
- features.forEach(feature=>{const g=feature.geometry;if(!g)return;const polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;polys.forEach(poly=>poly.forEach(ring=>{ring.forEach((p,i)=>{const x=(p[0]+180)/360*w,y=(90-p[1])/180*h;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath()}))});
- ctx.clip();
- const warm=ctx.createRadialGradient(1030,535,25,1030,535,330);warm.addColorStop(0,'rgba(226,190,126,.38)');warm.addColorStop(1,'rgba(226,190,126,0)');ctx.fillStyle=warm;ctx.fillRect(0,0,w,h);
- const cool=ctx.createRadialGradient(1460,330,10,1460,330,270);cool.addColorStop(0,'rgba(232,222,167,.18)');cool.addColorStop(1,'rgba(232,222,167,0)');ctx.fillStyle=cool;ctx.fillRect(0,0,w,h);
+ // Soft terrain tints are clipped to the actual land outlines.
+ ctx.beginPath();features.forEach(feature=>path(feature));ctx.clip();
+ const warm=ctx.createRadialGradient(1030,535,25,1030,535,330);warm.addColorStop(0,'rgba(226,190,126,.30)');warm.addColorStop(1,'rgba(226,190,126,0)');ctx.fillStyle=warm;ctx.fillRect(0,0,w,h);
+ const cool=ctx.createRadialGradient(1460,330,10,1460,330,270);cool.addColorStop(0,'rgba(232,222,167,.15)');cool.addColorStop(1,'rgba(232,222,167,0)');ctx.fillStyle=cool;ctx.fillRect(0,0,w,h);
  ctx.restore();
+ // Subtle polar ice over the Arctic Ocean; avoids the false circular seam.
+ ctx.beginPath();path(d3.geoCircle().center([0,90]).radius(13)());
+ ctx.fillStyle='rgba(221,239,205,.72)';ctx.fill();
  return canvas.toDataURL('image/png');
 }
 function start(){
