@@ -92,20 +92,31 @@ const countryCache={};
 async function detectServerCountry(host){
  if(!host)return '';
  if(countryCache[host])return countryCache[host];
+ let ip=host.trim();
  try{
-  let ip=host;
-  if(!/^\\d{1,3}(\\.\\d{1,3}){3}$/.test(host)){
-   const dns=await fetch('https://dns.google/resolve?name='+encodeURIComponent(host)+'&type=A');
+  if(!/^\\d{1,3}(\\.\\d{1,3}){3}$/.test(ip)){
+   const dns=await fetch('https://dns.google/resolve?name='+encodeURIComponent(ip)+'&type=A');
    if(!dns.ok)throw new Error('DNS lookup failed');
-   const data=await dns.json();ip=data.Answer?.find(a=>a.type===1)?.data;
+   const data=await dns.json();
+   ip=data.Answer?.find(a=>a.type===1)?.data||'';
   }
   if(!ip)return '';
-  const response=await fetch('https://ipwho.is/'+encodeURIComponent(ip));
-  if(!response.ok)throw new Error('Geo lookup failed');
-  const geo=await response.json();
-  const country=geo.success?((geo.country||'')+(geo.country_code?' ('+geo.country_code+')':'')):'';
-  countryCache[host]=country;
-  return country;
+  const providers=[
+   async()=>{const r=await fetch('https://ipwho.is/'+encodeURIComponent(ip));if(!r.ok)throw 0;const d=await r.json();return d.success?{name:d.country,code:d.country_code}:null},
+   async()=>{const r=await fetch('https://ipapi.co/'+encodeURIComponent(ip)+'/json/');if(!r.ok)throw 0;const d=await r.json();return d.country_name&&d.country?{name:d.country_name,code:d.country}:null},
+   async()=>{const r=await fetch('https://ip-api.com/json/'+encodeURIComponent(ip)+'?fields=status,country,countryCode');if(!r.ok)throw 0;const d=await r.json();return d.status==='success'?{name:d.country,code:d.countryCode}:null}
+  ];
+  for(const provider of providers){
+   try{
+    const result=await provider();
+    if(result?.name){
+     const country=result.name+(result.code?' ('+result.code+')':'');
+     countryCache[host]=country;
+     return country;
+    }
+   }catch(error){console.warn('A geo provider failed for',host,error)}
+  }
+  return '';
  }catch(error){console.warn('Country lookup failed for',host,error);return ''}
 }
 function detectCountries(){
@@ -178,6 +189,7 @@ document.getElementById('open-import')?.addEventListener('click',()=>{importPane
 document.getElementById('cancel-import')?.addEventListener('click',()=>{importPanel.hidden=true});
 document.getElementById('save-import')?.addEventListener('click',async()=>{const b=document.getElementById('save-import');b.disabled=true;try{await importSubscription()}catch(e){notify(e.message)}finally{b.disabled=false}});
 renderSubscriptions();
+detectCountries();
 
 start();choose('nl');
 })();
