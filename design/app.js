@@ -47,7 +47,7 @@ function start(){
    .pathColor(()=> '#526b3e').pathStroke(0.48).pathResolution(2).pathTransitionDuration(0);
   notify('Земля загружена');
  }).catch(error=>{console.error(error);notify('Ошибка карты: '+error.message)});
- const controls=globe.controls();controls.autoRotate=true;controls.autoRotateSpeed=0.24;controls.enableDamping=true;controls.dampingFactor=0.08;controls.enableZoom=true;controls.minDistance=175;controls.maxDistance=450;controls.zoomSpeed=1.15;
+ const controls=globe.controls();controls.autoRotate=true;controls.autoRotateSpeed=0.24;controls.enableDamping=true;controls.dampingFactor=0.08;controls.enableZoom=true;controls.minDistance=245;controls.maxDistance=450;controls.zoomSpeed=1.15;
  globe.pointOfView({lat:30,lng:15,altitude:1.8});
 }
 document.getElementById('connect').addEventListener('click',()=>{connected=!connected;const s=document.getElementById('status');s.classList.toggle('connected',connected);s.querySelector('span').textContent=connected?'Демо: подключено':'VPN не подключён';choose(selected);notify(connected?'Демо-подключение включено':'Демо-подключение отключено')});
