@@ -23,8 +23,8 @@ header{display:flex;align-items:center;justify-content:space-between;margin:3px 
 .servers{display:grid;gap:8px}.server{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(110deg,#141e16,#0e1510);cursor:pointer;transition:.18s}.server.selected{border-color:#80c94a;background:linear-gradient(110deg,#1c2b19,#121d14);box-shadow:inset 3px 0 var(--green)}.flag{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:25px;background:#1a291c}.server-info{flex:1;min-width:0}.server-name{font-size:13px;font-weight:850}.server-desc{font-size:10px;color:var(--muted);margin-top:4px}.ping{font-size:11px;color:var(--green);font-weight:850;white-space:nowrap}.radio{width:17px;height:17px;border:1px solid #667467;border-radius:50%;display:grid;place-items:center}.selected .radio{border-color:var(--green)}.selected .radio:after{content:"";width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
 .connect{width:100%;margin-top:13px;padding:15px;border:0;border-radius:15px;background:linear-gradient(100deg,#aaff4b,#80df2c);color:#10190b;font-size:13px;font-weight:950;letter-spacing:.3px;box-shadow:0 8px 28px #8cff3522;cursor:pointer}.connect:active{transform:scale(.99)}.note{margin:12px 4px 0;color:#718172;font-size:9px;line-height:1.5;text-align:center}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#1a2a19;border:1px solid #537b38;color:var(--green);padding:11px 15px;border-radius:12px;font-size:11px;transition:.2s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(min-width:700px){body{padding:24px 0}.app{border:1px solid #1b2b1d;border-radius:28px;min-height:calc(100vh - 48px);background:#090f0b;box-shadow:0 20px 90px #0008}.globe-wrap{height:380px}.globe{width:320px;height:320px}}
-@media(max-width:370px){.globe-wrap{height:310px}.globe{width:260px;height:260px}.marker.nl{left:3%}.marker.it{right:1%}.marker{font-size:9px}}
+@media(min-width:700px){body{padding:24px 0}.app{border:1px solid #1b2b1d;border-radius:28px;min-height:calc(100vh - 48px);background:#090f0b;box-shadow:0 20px 90px #0008}.globe-wrap{height:380px}#globe{width:360px;height:360px}}
+@media(max-width:370px){.globe-wrap{height:310px}#globe{width:290px;height:290px}.marker.nl{left:3%}.marker.it{right:1%}.marker{font-size:9px}}
 </style>
 </head>
 <body>
@@ -33,20 +33,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin:3px 
 <p class="eyebrow">COSMOX NETWORK</p><h1 class="heading">Выбери свою точку<br>на планете</h1><p class="sub">Твои VPN-серверы на интерактивном глобусе</p>
 <div class="status" id="status"><i></i><span>VPN не подключён</span></div>
 <section class="globe-wrap" aria-label="Глобус с серверами">
-<div class="globe-halo"></div><div class="orbit"></div><div class="orbit two"></div>
-<div class="globe" id="globe">
-<svg class="continents" viewBox="0 0 320 320" aria-hidden="true">
-<g fill="#4d9d4c" stroke="#7ee35c" stroke-width="1.1">
-<path d="M37 73l20-19 24 2 9 13 22 5 9 16-10 14-18 2-8 17-17 4-5 20-16-3-7-19-17-10 5-18-10-12z"/>
-<path d="M104 163l18 5 13 21-4 23-10 18-3 27-12 21-8-18-2-26-12-17 5-25z"/>
-<path d="M151 68l17-12 19 6 8 15 24 3 12 13-9 12-18-2-7 12-15 2-8-13-19-3-9-17z"/>
-<path d="M171 120l20-13 22 5 15 14 19 3 10 18-10 13-19-3-12 14-15-6-10-19-18-5z"/>
-<path d="M214 177l17-5 17 10 8 20-12 21-13-3-8-17-14-8z"/>
-<path d="M262 121l15-7 13 9-5 18-16 5-10-11z"/>
-</g></svg>
-</div>
-<button class="marker nl active" data-id="nl"><span class="dot">🇳🇱</span>Нидерланды</button><button class="marker it" data-id="it"><span class="dot">🇮🇹</span>Италия</button>
-<div class="globe-caption">EARTH NETWORK · LIVE NODES</div>
+<div class="globe-halo"></div><div class="globe-help">Проведи пальцем, чтобы вращать · щипок для масштаба</div><div id="globe" aria-label="Вращаемый трёхмерный глобус"></div><div class="globe-caption">3D EARTH · COSMOX NODES</div>
 </section>
 <section class="section"><div class="section-top"><div class="section-title">Серверы на карте</div><div class="count" id="count">2 СЕРВЕРА</div></div>
 <div class="servers" id="servers">
@@ -56,14 +43,13 @@ header{display:flex;align-items:center;justify-content:space-between;margin:3px 
 <button class="connect" id="connect">⚡ Подключить</button><p class="note">Дизайн-прототип CosmoX Globe. Показанные серверы и задержка — демонстрационные данные.</p>
 </section>
 </main><div class="toast" id="toast"></div>
+<script src="https://unpkg.com/globe.gl"></script>
 <script>
 const toast=document.getElementById('toast');let selected='nl',connected=false;
 function notify(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.classList.remove('show'),2100)}
-function choose(id){selected=id;document.querySelectorAll('.server,.marker').forEach(el=>el.classList.toggle('selected',el.classList.contains('server')&&el.dataset.id===id));document.querySelectorAll('.marker').forEach(el=>el.classList.toggle('active',el.dataset.id===id));const names={nl:'Нидерланды',it:'Италия'};document.getElementById('connect').textContent=connected?'✓ Подключено · '+names[id]:'⚡ Подключить · '+names[id]}
-document.querySelectorAll('.server,.marker').forEach(el=>el.addEventListener('click',()=>choose(el.dataset.id)));
+const locations={nl:{name:'Нидерланды',lat:52.13,lng:5.29,flag:'🇳🇱'},it:{name:'Италия',lat:41.87,lng:12.56,flag:'🇮🇹'}};\nlet globe;\nfunction choose(id){selected=id;document.querySelectorAll('.server').forEach(el=>el.classList.toggle('selected',el.dataset.id===id));const names={nl:'Нидерланды',it:'Италия'};document.getElementById('connect').textContent=connected?'✓ Подключено · '+names[id]:'⚡ Подключить · '+names[id];if(globe)globe.pointOfView({lat:locations[id].lat,lng:locations[id].lng,altitude:1.65},900)}\ndocument.querySelectorAll('.server').forEach(el=>el.addEventListener('click',()=>choose(el.dataset.id)));\nif(window.Globe){globe=Globe()(document.getElementById('globe')).globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg').bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png').backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#79d94a').atmosphereAltitude(0.18).showGraticules(true).graticulesColor(()=> '#75c94c22').pointsData(Object.entries(locations).map(([id,v])=>({id,...v}))).pointLat('lat').pointLng('lng').pointColor(()=> '#aaff4b').pointAltitude(0.025).pointRadius(0.42).pointResolution(18).onPointClick(d=>choose(d.id));globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=0.45;globe.controls().enableDamping=true;globe.controls().dampingFactor=0.08;globe.controls().minDistance=145;globe.controls().maxDistance=500;globe.pointOfView({lat:48,lng:12,altitude:1.8});}else notify('Не удалось загрузить 3D-глобус. Проверь интернет.');
 document.getElementById('connect').addEventListener('click',()=>{connected=!connected;const status=document.getElementById('status');status.classList.toggle('connected',connected);status.querySelector('span').textContent=connected?'Демо: подключено':'VPN не подключён';document.getElementById('connect').textContent=connected?'Отключить':'⚡ Подключить · '+(selected==='nl'?'Нидерланды':'Италия');notify(connected?'Демонстрация подключения':'Демо-подключение отключено')});
 document.getElementById('refresh').addEventListener('click',()=>notify('Список серверов обновлён (демо)'));
-document.getElementById('settings').addEventListener('click',()=>notify('Настройки появятся в следующей версии'));
-choose('nl');
+document.getElementById('settings').addEventListener('click',()=>notify('Настройки появятся в следующей версии'));\nwindow.addEventListener('resize',()=>{if(globe)globe.width(document.getElementById('globe').clientWidth).height(document.getElementById('globe').clientHeight)});\nchoose('nl');
 </script>
 </body></html>
