@@ -37,7 +37,7 @@ function start(){
  .pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.018).pointRadius(0.32).pointResolution(16)
  .htmlElementsData([])
  .htmlLat('lat').htmlLng('lng').htmlAltitude(0.065)
- .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label'+(d.id==='demo-kz'?' featured-country-label':'');el.dataset.lat=d.lat;el.dataset.lng=d.lng;el.dataset.serverId=d.id;el.setAttribute('role','button');el.setAttribute('aria-label','Выбрать сервер: '+d.name);el.style.pointerEvents='auto';el.style.cursor='pointer';el.addEventListener('click',e=>{e.stopPropagation();if(d.demo){updateSelectedCard(d.name,d.flag,'— мс','1 сервер','Демонстрационный сервер');globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800);notify('Выбрана страна: '+d.name+' · добавь подписку для подключения');return}selectImported(d.si,d.vi);globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800)});const inner=document.createElement('span');inner.className='server-map-label-inner';inner.textContent=d.flag+' '+d.name;el.appendChild(inner);return el;})
+ .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.dataset.lat=d.lat;el.dataset.lng=d.lng;el.dataset.serverId=d.id;el.setAttribute('role','button');el.setAttribute('aria-label','Выбрать сервер: '+d.name);el.style.pointerEvents='auto';el.style.cursor='pointer';el.addEventListener('click',e=>{e.stopPropagation();if(d.demo){updateSelectedCard(d.name,d.flag,'— мс','1 сервер','Демонстрационный сервер');globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800);notify('Выбрана страна: '+d.name+' · добавь подписку для подключения');return}selectImported(d.si,d.vi);globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800)});const inner=document.createElement('span');inner.className='server-map-label-inner';inner.textContent=d.flag+' '+d.name;el.appendChild(inner);return el;})
  .onPointClick(p=>{if(p.demo){updateSelectedCard(p.name,p.flag,'— мс','1 сервер','Демонстрационный сервер');globe.pointOfView({lat:p.lat,lng:p.lng,altitude:1.8},800);notify('Выбрана страна: '+p.name+' · добавь подписку для подключения');return}selectImported(p.si,p.vi);globe.pointOfView({lat:p.lat,lng:p.lng,altitude:1.8},800)});
  globe.width(host.clientWidth).height(host.clientHeight);
  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
@@ -52,8 +52,8 @@ function start(){
    .pathColor(()=> '#526b3e').pathStroke(0.48).pathResolution(2).pathTransitionDuration(0);
   notify('Земля загружена');
  }).catch(error=>{console.error(error);notify('Ошибка карты: '+error.message)});
- const controls=globe.controls();controls.autoRotate=false;controls.autoRotateSpeed=0.24;controls.enableDamping=true;controls.dampingFactor=0.08;controls.enableZoom=false;
- globe.pointOfView({lat:43,lng:43,altitude:1.8});
+ const controls=globe.controls();controls.autoRotate=true;controls.autoRotateSpeed=0.24;controls.enableDamping=true;controls.dampingFactor=0.08;controls.enableZoom=false;
+ globe.pointOfView({lat:48,lng:48,altitude:1.8});
  updateGlobeServers();
  // Keep labels sized by their distance from the center of the visible globe.
  const updateLabelScale=()=>{
@@ -315,7 +315,7 @@ function countryFlag(country){
  return String.fromCodePoint(...[...code.toUpperCase()].map(c=>127397+c.charCodeAt(0)));
 }
 function updateSelectedCard(name,flag,ping,count,caption){document.getElementById('active-server-name').textContent=name;document.getElementById('selected-server-flag').textContent=flag;document.getElementById('selected-server-ping').textContent=ping||'— мс';document.getElementById('selected-server-count').textContent=count||'1 сервер';document.getElementById('selected-server-caption').textContent=caption||'Выбранный сервер'}
-function selectImported(si,vi){selectedImported={si,vi};const server=subscriptions[si].servers[vi];const country=server.country||'Страна не определена';updateSelectedCard(countryName(country),countryFlag(country),server.pingMs?server.pingMs+' мс':'— мс','1 сервер',server.name||server.address||'Выбранный сервер');document.getElementById('active-server-name').textContent=countryName(country);document.querySelectorAll('.country-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));document.getElementById('connect').textContent='⚡ Подключиться';notify('Выбран сервер: '+(server.name||server.address)+' · '+country)}
+function selectImported(si,vi){selectedImported={si,vi};const server=subscriptions[si].servers[vi];const country=server.country||'Страна не определена';updateSelectedCard(countryName(country),countryFlag(country),server.pingMs?server.pingMs+' мс':'— мс','1 сервер',server.name||server.address||'Выбранный сервер');document.querySelectorAll('.country-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));document.querySelectorAll('.imported-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));document.getElementById('connect').textContent='⚡ Подключиться';notify('Выбран сервер: '+(server.name||server.address)+' · '+country)}
 function countryCode(country){
  const m=String(country||'').match(/\(([A-Z]{2})\)/);return m?m[1].toLowerCase():'';
 }
