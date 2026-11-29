@@ -73,19 +73,33 @@ function start(){
  window.requestAnimationFrame(updateLabelScale);
 }
 document.getElementById('connect').addEventListener('click',()=>{
- if(!selectedImported){
-  const first=subscriptions.flatMap((sub,si)=>sub.servers.map((server,vi)=>({server,si,vi}))).filter(x=>x.server.country).sort((a,b)=>(Number(a.server.pingMs)||Infinity)-(Number(b.server.pingMs)||Infinity))[0];
-  if(!first){notify('Сначала выбери страну и сервер');return}
-  selectImported(first.si,first.vi);
+ let candidate=null;
+ if(selectedImported){
+  candidate={si:selectedImported.si,vi:selectedImported.vi,server:subscriptions[selectedImported.si]?.servers[selectedImported.vi]};
  }
- const item=subscriptions[selectedImported.si]?.servers[selectedImported.vi];
- if(!item){notify('Сервер не найден');return}
+ if(!candidate&&selectedCountryKey){
+  const pool=[];
+  subscriptions.forEach((sub,si)=>sub.servers.forEach((server,vi)=>{
+   const code=countryCode(server.country),key=code||countryName(server.country).toLowerCase();
+   if(key===selectedCountryKey)pool.push({si,vi,server});
+  }));
+  candidate=pool.sort((a,b)=>(Number(a.server.pingMs)||Infinity)-(Number(b.server.pingMs)||Infinity))[0]||null;
+ }
+ if(!candidate){
+  const pool=subscriptions.flatMap((sub,si)=>sub.servers.map((server,vi)=>({server,si,vi}))).filter(x=>x.server.country);
+  candidate=pool.sort((a,b)=>(Number(a.server.pingMs)||Infinity)-(Number(b.server.pingMs)||Infinity))[0]||null;
+ }
+ if(!candidate){notify('Сначала добавь подписку с определённой страной');return}
+ selectedImported={si:candidate.si,vi:candidate.vi};
+ renderCountryList();
+ const item=candidate.server;
  notify('Выбран сервер '+(item.name||item.address)+'. Реальное VPN-подключение будет в Android-приложении.');
 });
 window.addEventListener('resize',()=>{if(globe){const h=document.getElementById('globe');globe.width(h.clientWidth).height(h.clientHeight)}});
 
 const STORE_KEY='cosmox.subscriptions.v1';
 let subscriptions=[];
+let selectedCountryKey='';
 try{subscriptions=JSON.parse(localStorage.getItem(STORE_KEY)||'[]')}catch(e){subscriptions=[]}
 const subList=document.getElementById('subscriptions-list');
 const importPanel=document.getElementById('import-panel');
@@ -272,6 +286,7 @@ function renderCountryList(){
    row.append(info,p);row.addEventListener('click',()=>selectImported(si,vi));details.append(row);
   });
   head.addEventListener('click',()=>{
+   selectedCountryKey=key;
    const opening=details.hidden;
    host.querySelectorAll('.country-details').forEach(el=>el.hidden=true);
    host.querySelectorAll('.country-row').forEach(el=>el.setAttribute('aria-expanded','false'));
