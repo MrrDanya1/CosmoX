@@ -93,6 +93,7 @@ document.getElementById('connect').addEventListener('click',()=>{
  }
  if(!candidate){notify('Сначала добавь подписку с определённой страной');return}
  selectedImported={si:candidate.si,vi:candidate.vi};
+ document.getElementById('active-server-name').textContent=candidate.server.name||candidate.server.address||'Сервер';
  renderCountryList();
  const item=candidate.server;
  notify('Выбран сервер '+(item.name||item.address)+'. Реальное VPN-подключение будет в Android-приложении.');
@@ -300,7 +301,7 @@ function detectCountries(){
  });
 }
 function countryFlag(country){const m=String(country||'').match(/\(([A-Z]{2})\)/);if(!m)return '🌐';return String.fromCodePoint(...[...m[1]].map(c=>127397+c.charCodeAt(0)))}
-function selectImported(si,vi){selectedImported={si,vi};const server=subscriptions[si].servers[vi];document.querySelectorAll('.country-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));const country=server.country||'Страна не определена';document.getElementById('connect').textContent='⚡ Подключиться · '+country;notify('Выбран сервер: '+(server.name||server.address)+' · '+country)}
+function selectImported(si,vi){selectedImported={si,vi};const server=subscriptions[si].servers[vi];document.getElementById('active-server-name').textContent=server.name||server.address||'Сервер';document.querySelectorAll('.country-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));const country=server.country||'Страна не определена';document.getElementById('connect').textContent='⚡ Подключиться · '+country;notify('Выбран сервер: '+(server.name||server.address)+' · '+country)}
 function countryCode(country){
  const m=String(country||'').match(/\(([A-Z]{2})\)/);return m?m[1].toLowerCase():'';
 }
