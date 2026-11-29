@@ -121,3 +121,6 @@ header,.eyebrow,.heading,.sub,.status,.globe-help{display:none!important}
 
 /* Текущий выбранный сервер над кнопкой подключения */
 .active-server{display:grid;gap:5px;margin:14px 2px 0;padding:11px 13px;border:1px solid #304532;border-radius:12px;background:linear-gradient(110deg,#142017,#0d1510)}.active-server-caption{font-size:9px;font-weight:850;letter-spacing:1px;color:#8da18b}.active-server strong{font-size:13px;font-weight:850;color:#c5f49e;overflow-wrap:anywhere}.connect{margin-top:8px}
+
+/* Кнопка выбора сервера над подключением */
+.servers-select{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:12px 14px;border:1px solid #42613a;border-radius:14px;background:linear-gradient(110deg,#17251a,#0d1510);color:#eaf4e7;text-align:left;cursor:pointer}.servers-select-label{flex:none;color:#a4ff45;font-size:10px;font-weight:950;letter-spacing:.8px}.servers-select strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800}.servers-select-arrow{color:#a4ff45;font-size:20px}.connect{margin-top:8px}
