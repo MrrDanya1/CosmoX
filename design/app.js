@@ -32,7 +32,7 @@ function makeEarthTexture(features){
 function start(){
  if(typeof window.Globe!=='function'){notify('3D-глобус не загрузился. Проверь интернет и обнови страницу.');return}
  const host=document.getElementById('globe');
- host.innerHTML='';
+ // Keep the built-in SVG Earth underneath the WebGL canvas as a guaranteed fallback.
  globe=window.Globe()(host).backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#80cdb0').atmosphereAltitude(0.075)
  .pointsData([])
  .pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.018).pointRadius(0.32).pointResolution(16)
