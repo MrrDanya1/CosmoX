@@ -54,7 +54,7 @@ function start(){
    .pathPoints(d=>d.coordinates).pathPointLat(p=>p[1]).pathPointLng(p=>p[0])
    .pathColor(()=> '#526b3e').pathStroke(0.48).pathResolution(2).pathTransitionDuration(0);
   notify('Земля загружена');
- }).catch(error=>{console.error(error);notify('Ошибка карты: '+error.message)});
+ }).catch(error=>{console.error('CosmoX earth texture:',error);drawFallbackGlobe();notify('Не удалось загрузить текстуру Земли — включён автономный глобус')});
  const controls=globe.controls();controls.autoRotate=true;controls.autoRotateSpeed=0.24;controls.enableDamping=true;controls.dampingFactor=0.08;controls.enableZoom=false;
  globe.pointOfView({lat:48,lng:48,altitude:1.8});
  updateGlobeServers();
