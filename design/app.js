@@ -236,9 +236,9 @@ function detectCountries(){
 function countryFlag(country){const m=String(country||'').match(/\(([A-Z]{2})\)/);if(!m)return '🌐';return String.fromCodePoint(...[...m[1]].map(c=>127397+c.charCodeAt(0)))}
 function selectImported(si,vi){selectedImported={si,vi};const server=subscriptions[si].servers[vi];document.querySelectorAll('.country-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));const country=server.country||'Страна не определена';document.getElementById('connect').textContent='⚡ Подключиться · '+country;notify('Выбран сервер: '+(server.name||server.address)+' · '+country)}
 function countryCode(country){
- const m=String(country||'').match(/\\(([A-Z]{2})\\)/);return m?m[1].toLowerCase():'';
+ const m=String(country||'').match(/\(([A-Z]{2})\)/);return m?m[1].toLowerCase():'';
 }
-function countryName(country){return String(country||'').replace(/\\s*\\([A-Z]{2}\\)\\s*$/,'')||'Неизвестная страна'}
+function countryName(country){return String(country||'').replace(/\s*\([A-Z]{2}\)\s*$/,'')||'Неизвестная страна'}
 function renderCountryList(){
  const host=document.getElementById('country-list');if(!host)return;
  const groups=new Map();
