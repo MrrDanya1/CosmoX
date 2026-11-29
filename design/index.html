@@ -5,11 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b08">
 <title>CosmoX Globe</title>
-<link rel="stylesheet" href="./style.css?v=11">
+<link rel="stylesheet" href="./style.css?v=12">
 </head>
 <body>
 <main class="app">
 <section class="globe-wrap">
+<div class="top-actions">
+ <button class="top-action" id="settings-button" aria-label="Настройки" title="Настройки">⚙</button>
+ <button class="top-action plus-action" id="plus-button" aria-label="Добавить" title="Добавить">＋</button>
+</div>
+<div class="action-menu" id="settings-menu" hidden>
+ <div class="menu-heading">Настройки</div>
+ <label class="setting-row"><span>Автоповорот глобуса</span><input id="autorotate-toggle" type="checkbox" checked></label>
+ <button class="menu-item" id="about-button">О CosmoX</button>
+</div>
+<div class="action-menu plus-menu" id="plus-menu" hidden>
+ <div class="menu-heading">Добавить конфигурацию</div>
+ <button class="menu-item" id="clipboard-import">Из буфера обмена</button>
+ <button class="menu-item" id="url-import">Добавить подписку по URL</button>
+ <button class="menu-item" id="qr-import">QR-код из галереи</button>
+ <button class="menu-item" id="manual-import">Вставить вручную</button>
+</div>
+<input id="qr-file" type="file" accept="image/*" hidden>
 <div class="globe-halo"></div>
 <div id="globe" aria-label="Интерактивный трёхмерный глобус"></div><div class="globe-caption">3D EARTH · COSMOX NODES</div>
 </section>
@@ -38,5 +55,5 @@
 <script src="https://unpkg.com/globe.gl@2.45.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-<script src="./app.js?v=25" defer></script>
+<script src="./app.js?v=26" defer></script>
 </body></html>
