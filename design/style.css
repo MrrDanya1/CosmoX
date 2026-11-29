@@ -160,3 +160,20 @@ body{background:radial-gradient(ellipse at 50% 32%,#173522 0%,#09140d 48%,#05080
 .top-actions{z-index:8}
 .server-map-label{z-index:4}
 @media(max-width:420px){.globe-wrap{height:108vw!important;min-height:320px!important}#globe{width:96vw!important;height:96vw!important}}
+
+
+/* Исходная 2D-планета CosmoX из первого рабочего дизайна */
+.globe-wrap{height:350px!important;min-height:350px;overflow:hidden}
+#globe{position:relative;width:min(78vw,310px)!important;height:min(78vw,310px)!important;max-width:310px;max-height:310px;border:0;border-radius:0;overflow:visible;box-shadow:none;background:none;z-index:2}
+.globe-2d-button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.globe-2d-button:active .globe{transform:scale(.97)}
+.globe{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;border:1px solid #75c93c88;background:radial-gradient(circle at 34% 28%,#173b28 0,#0b241a 43%,#07130e 72%);box-shadow:inset -30px -12px 50px #000b,inset 15px 8px 35px #8cff3522,0 0 0 7px #122116,0 0 0 8px #2b4528,0 0 48px #83ff352b;transition:transform .18s ease}
+.globe:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(90deg,transparent 0 38px,#82d64c25 39px 40px),repeating-linear-gradient(0deg,transparent 0 38px,#82d64c25 39px 40px);transform:scaleX(.88);mask-image:radial-gradient(ellipse,#000 50%,transparent 73%)}
+.globe:after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(105deg,transparent 38%,#020805a8 100%),radial-gradient(ellipse at 38% 30%,transparent 20%,#01060499 100%);pointer-events:none}
+.continents{position:absolute;inset:0;width:100%;height:100%;opacity:.83;filter:drop-shadow(0 0 5px #6dff3a66);animation:cosmox-drift 38s linear infinite}
+@keyframes cosmox-drift{from{transform:translateX(-1%)}to{transform:translateX(1%)}}
+.globe-orbit{position:absolute;width:365px;height:125px;border:1px solid #9cff354f;border-radius:50%;transform:rotate(-19deg);pointer-events:none;box-shadow:0 0 12px #9cff3510;z-index:1}
+.globe-orbit.two{width:350px;height:102px;transform:rotate(57deg);opacity:.45}
+.globe-caption{display:block;position:absolute;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#789078;font-size:9px;letter-spacing:1.5px;z-index:2;pointer-events:none}
+.globe-halo{width:310px;height:310px;background:#8dff3510;filter:blur(35px)}
+@media(max-width:370px){.globe-wrap{height:320px!important;min-height:320px}#globe{width:270px!important;height:270px!important}.globe-orbit{width:320px;height:110px}.globe-orbit.two{width:305px;height:90px}}
