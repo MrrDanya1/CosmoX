@@ -3,8 +3,8 @@ const toast=document.getElementById('toast');
 let selected='nl',connected=false,globe=null,selectedImported=null;
 const places={nl:{name:'Нидерланды',flag:'🇳🇱',lat:52.13,lng:5.29},it:{name:'Италия',flag:'🇮🇹',lat:41.87,lng:12.56},kz:{name:'Казахстан',flag:'🇰🇿',lat:48.02,lng:66.92},us:{name:'США',flag:'🇺🇸',lat:39.5,lng:-98.35},at:{name:'Австрия',flag:'🇦🇹',lat:47.6,lng:14.1}};
 function notify(s){toast.textContent=s;toast.classList.add('show');clearTimeout(window._cosmoToast);window._cosmoToast=setTimeout(()=>toast.classList.remove('show'),2200)}
-function choose(id){if(!places[id])return;selected=id;document.querySelectorAll('.server').forEach(e=>e.classList.toggle('selected',e.dataset.id===id));selectedImported=null;document.getElementById('connect').textContent=(connected?'✓ Подключено · ':'⚡ Подключить · ')+places[id].name;if(globe)globe.pointOfView({lat:places[id].lat,lng:places[id].lng,altitude:1.8},1000)}
-document.querySelectorAll('.server').forEach(e=>e.addEventListener('click',()=>choose(e.dataset.id)));
+function choose(id){if(!places[id])return;selected=id;selectedImported=null;document.getElementById('connect').textContent=(connected?'✓ Подключено · ':'⚡ Подключить · ')+places[id].name;if(globe)globe.pointOfView({lat:places[id].lat,lng:places[id].lng,altitude:1.8},1000)}
+
 function makeEarthTexture(features){
  const w=2048,h=1024,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
  const ctx=canvas.getContext('2d');
@@ -72,7 +72,16 @@ function start(){
  };
  window.requestAnimationFrame(updateLabelScale);
 }
-document.getElementById('connect').addEventListener('click',()=>{connected=!connected;const s=document.getElementById('status');s.classList.toggle('connected',connected);s.querySelector('span').textContent=connected?'Демо: подключено':'VPN не подключён';choose(selected);notify(connected?'Демо-подключение включено':'Демо-подключение отключено')});
+document.getElementById('connect').addEventListener('click',()=>{
+ if(!selectedImported){
+  const first=subscriptions.flatMap((sub,si)=>sub.servers.map((server,vi)=>({server,si,vi}))).filter(x=>x.server.country).sort((a,b)=>(Number(a.server.pingMs)||Infinity)-(Number(b.server.pingMs)||Infinity))[0];
+  if(!first){notify('Сначала выбери страну и сервер');return}
+  selectImported(first.si,first.vi);
+ }
+ const item=subscriptions[selectedImported.si]?.servers[selectedImported.vi];
+ if(!item){notify('Сервер не найден');return}
+ notify('Выбран сервер '+(item.name||item.address)+'. Реальное VPN-подключение будет в Android-приложении.');
+});
 window.addEventListener('resize',()=>{if(globe){const h=document.getElementById('globe');globe.width(h.clientWidth).height(h.clientHeight)}});
 
 const STORE_KEY='cosmox.subscriptions.v1';
@@ -225,9 +234,55 @@ function detectCountries(){
  });
 }
 function countryFlag(country){const m=String(country||'').match(/\(([A-Z]{2})\)/);if(!m)return '🌐';return String.fromCodePoint(...[...m[1]].map(c=>127397+c.charCodeAt(0)))}
-function selectImported(si,vi){selectedImported={si,vi};const server=subscriptions[si].servers[vi];document.querySelectorAll('.imported-server').forEach((el,i)=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));const country=server.country||'Страна не определена';document.getElementById('connect').textContent='⚡ Выбран · '+(server.name||server.address||'VLESS')+' · '+country;notify('Выбран сервер: '+(server.name||server.address)+' · '+country)}
+function selectImported(si,vi){selectedImported={si,vi};const server=subscriptions[si].servers[vi];document.querySelectorAll('.country-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));const country=server.country||'Страна не определена';document.getElementById('connect').textContent='⚡ Подключиться · '+country;notify('Выбран сервер: '+(server.name||server.address)+' · '+country)}
+function countryCode(country){
+ const m=String(country||'').match(/\\(([A-Z]{2})\\)/);return m?m[1].toLowerCase():'';
+}
+function countryName(country){return String(country||'').replace(/\\s*\\([A-Z]{2}\\)\\s*$/,'')||'Неизвестная страна'}
+function renderCountryList(){
+ const host=document.getElementById('country-list');if(!host)return;
+ const groups=new Map();
+ subscriptions.forEach((sub,si)=>sub.servers.forEach((server,vi)=>{
+  if(!server.country)return;
+  const code=countryCode(server.country),key=code||countryName(server.country).toLowerCase();
+  if(!groups.has(key))groups.set(key,{country:server.country,servers:[]});
+  groups.get(key).servers.push({server,si,vi});
+ }));
+ const list=[...groups.entries()].sort((a,b)=>countryName(a[1].country).localeCompare(countryName(b[1].country),'ru'));
+ document.getElementById('country-count').textContent=list.length+' СТРАН';
+ if(!list.length){host.innerHTML='<div class="empty-subs">Страны появятся после определения страны серверов.</div>';return}
+ host.innerHTML='';
+ list.forEach(([key,group])=>{
+  const card=document.createElement('article');card.className='country-card';
+  const head=document.createElement('button');head.type='button';head.className='country-row';head.setAttribute('aria-expanded','false');
+  const flag=document.createElement('span');flag.className='country-flag';flag.textContent=countryFlag(group.country);
+  const name=document.createElement('span');name.className='country-name';name.textContent=countryName(group.country);
+  const known=group.servers.map(x=>Number(x.server.pingMs)).filter(x=>Number.isFinite(x)&&x>0);
+  const ping=document.createElement('span');ping.className='country-ping';ping.textContent=known.length?Math.min(...known)+' мс':'— мс';
+  const count=document.createElement('span');count.className='country-total';count.textContent=group.servers.length;
+  head.append(flag,name,ping,count);card.append(head);
+  const details=document.createElement('div');details.className='country-details';details.hidden=true;
+  group.servers.forEach(({server,si,vi})=>{
+   const row=document.createElement('button');row.type='button';row.className='country-server'+(selectedImported&&selectedImported.si===si&&selectedImported.vi===vi?' chosen':'');row.dataset.key=si+'-'+vi;
+   const info=document.createElement('span');info.className='country-server-info';
+   const nm=document.createElement('strong');nm.textContent=server.name||server.address||'VLESS сервер';
+   const meta=document.createElement('small');meta.textContent=(subscriptions[si].name||'Подписка')+' · '+(server.address||'адрес неизвестен')+':'+(server.port||443);
+   info.append(nm,meta);
+   const p=document.createElement('span');p.className='country-server-ping';p.textContent=server.pingMs?server.pingMs+' мс':'— мс';
+   row.append(info,p);row.addEventListener('click',()=>selectImported(si,vi));details.append(row);
+  });
+  head.addEventListener('click',()=>{
+   const opening=details.hidden;
+   host.querySelectorAll('.country-details').forEach(el=>el.hidden=true);
+   host.querySelectorAll('.country-row').forEach(el=>el.setAttribute('aria-expanded','false'));
+   details.hidden=!opening;head.setAttribute('aria-expanded',String(opening));
+  });
+  card.append(details);host.append(card);
+ });
+}
 function renderSubscriptions(){
  if(!subList)return;
+ renderCountryList();
  document.getElementById('sub-count').textContent=subscriptions.length+' ПОДПИСОК';
  if(!subscriptions.length){subList.innerHTML='<div class="empty-subs">Пока нет подписок. Добавь ссылку или VLESS JSON.</div>';return}
  subList.innerHTML='';
@@ -361,5 +416,5 @@ document.getElementById('save-import')?.addEventListener('click',async()=>{const
 renderSubscriptions();
 detectCountries();
 
-start();choose('nl');
+start();
 })();
