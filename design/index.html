@@ -90,15 +90,15 @@
   <div class="import-title">Импорт подписки</div>
   <label class="field-label" for="sub-url">Ссылка подписки</label>
   <input id="sub-url" class="import-input" type="url" placeholder="https://example.com/sub или vless://…" autocomplete="off">
-  <div class="field-hint">Или вставь VLESS-ссылку / JSON-конфиг</div>
-  <textarea id="sub-json" class="import-textarea" rows="5" placeholder='vless://… или JSON с outbounds'></textarea>
+  <div class="field-hint">Или вставь ссылку VLESS, VMess, Trojan, Shadowsocks, SOCKS, Hysteria2 или JSON</div>
+  <textarea id="sub-json" class="import-textarea" rows="5" placeholder='vless://… · vmess://… · trojan://… · ss://… · hy2://… · JSON'></textarea>
   <div class="import-actions"><button class="secondary-button" id="cancel-import">Отмена</button><button class="primary-button" id="save-import">Добавить</button></div>
  </div>
- <p class="note">Подписки хранятся локально. Для URL, заблокированных CORS, подключи личный Cloudflare Worker (инструкция в репозитории) или вставь содержимое вручную.</p>
+ <p class="note">Подписки хранятся только в этом браузере. Если браузер блокирует URL по CORS, вставь содержимое подписки вручную.</p>
 </section>
 </main><div class="toast" id="toast"></div>
 <script src="https://unpkg.com/globe.gl@2.45.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-<script src="./app.js?v=33" defer></script>
+<script src="./app.js?v=34" defer></script>
 </body></html>
