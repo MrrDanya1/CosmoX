@@ -529,6 +529,7 @@ document.getElementById('cancel-import')?.addEventListener('click',()=>{importPa
 document.getElementById('save-import')?.addEventListener('click',async()=>{const b=document.getElementById('save-import');b.disabled=true;try{await importSubscription()}catch(e){notify(e.message)}finally{b.disabled=false}});
 renderSubscriptions();
 detectCountries();
+if(subscriptions.length&&subscriptions[0].servers.length){selectImported(0,0)}else{updateSelectedCard('Выбери сервер','🌐','— мс','0 серверов','Добавь подписку или выбери сервер')}
 
 start();
 })();
