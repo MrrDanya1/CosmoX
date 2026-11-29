@@ -111,6 +111,76 @@ function parseImported(raw){
  return servers;
 }
 const countryCache={};
+const COUNTRY_ALIASES={
+ nl:['netherlands','holland','nederland','нидерланды','голландия','амстердам','nl'],
+ it:['italy','italia','италия','италии','рим','милан','it'],
+ kz:['kazakhstan','казахстан','алматы','астана','kz'],
+ us:['usa','united states','united states of america','america','сша','соединенные штаты','америка','new york','los angeles','us'],
+ at:['austria','österreich','osterreich','австрия','вена','at'],
+ de:['germany','deutschland','германия','немецкий','франкфурт','берлин','de'],
+ fr:['france','франция','париж','fr'],
+ gb:['united kingdom','great britain','england','britain','uk','великобритания','англия','лондон','gb'],
+ pl:['poland','polska','польша','варшава','pl'],
+ fi:['finland','suomi','финляндия','хельсинки','fi'],
+ se:['sweden','sverige','швеция','стокгольм','se'],
+ no:['norway','norge','норвегия','осло','no'],
+ es:['spain','españa','испания','мадрид','es'],
+ pt:['portugal','португалия','лиссабон','pt'],
+ ch:['switzerland','schweiz','швейцария','цюрих','ch'],
+ be:['belgium','belgië','belgique','бельгия','брюссель','be'],
+ cz:['czechia','czech republic','чехия','прага','cz'],
+ ro:['romania','румыния','бухарест','ro'],
+ bg:['bulgaria','болгария','софия','bg'],
+ gr:['greece','hellas','греция','афины','gr'],
+ tr:['turkey','türkiye','турция','стамбул','tr'],
+ ua:['ukraine','украина','киев','kyiv','ua'],
+ ru:['russia','россия','москва','санкт-петербург','ru'],
+ jp:['japan','日本','япония','токио','jp'],
+ sg:['singapore','сингапур','sg'],
+ hk:['hong kong','гонконг','hk'],
+ kr:['south korea','korea','корея','сеул','kr'],
+ in:['india','индия','мумбаи','дели','in'],
+ au:['australia','австралия','сидней','au'],
+ ca:['canada','канада','торонто','монреаль','ca'],
+ br:['brazil','brasil','бразилия','сан-паулу','br'],
+ ar:['argentina','аргентина','буэнос-айрес','ar'],
+ mx:['mexico','méxico','мексика','мехико','mx'],
+ il:['israel','израиль','тель-авив','il'],
+ ae:['uae','united arab emirates','оаэ','объединенные арабские эмираты','дубай','ae'],
+ cy:['cyprus','кипр','никосия','cy'],
+ lv:['latvia','латвия','рига','lv'],
+ lt:['lithuania','литва','вильнюс','lt'],
+ ee:['estonia','эстония','таллин','ee'],
+ md:['moldova','молдова','кишинев','md'],
+ rs:['serbia','сербия','белград','rs'],
+ hu:['hungary','венгрия','будапешт','hu'],
+ sk:['slovakia','словакия','братислава','sk'],
+ ie:['ireland','ирландия','дублин','ie'],
+ is:['iceland','исландия','рейкьявик','is'],
+ th:['thailand','таиланд','бангкок','th'],
+ id:['indonesia','индонезия','джакарта','id'],
+ my:['malaysia','малайзия','куала-лумпур','my'],
+ vn:['vietnam','вьетнам','ханой','vn'],
+ ph:['philippines','филиппины','манила','ph'],
+ za:['south africa','юар','южная африка','za'],
+ cl:['chile','чили','сантьяго','cl'],
+ co:['colombia','колумбия','богота','co'],
+ pe:['peru','перу','лима','pe'],
+ nz:['new zealand','новая зеландия','окленд','nz']
+};
+const COUNTRY_NAMES={nl:'Нидерланды',it:'Италия',kz:'Казахстан',us:'США',at:'Австрия',de:'Германия',fr:'Франция',gb:'Великобритания',pl:'Польша',fi:'Финляндия',se:'Швеция',no:'Норвегия',es:'Испания',pt:'Португалия',ch:'Швейцария',be:'Бельгия',cz:'Чехия',ro:'Румыния',bg:'Болгария',gr:'Греция',tr:'Турция',ua:'Украина',ru:'Россия',jp:'Япония',sg:'Сингапур',hk:'Гонконг',kr:'Южная Корея',in:'Индия',au:'Австралия',ca:'Канада',br:'Бразилия',ar:'Аргентина',mx:'Мексика',il:'Израиль',ae:'ОАЭ',cy:'Кипр',lv:'Латвия',lt:'Литва',ee:'Эстония',md:'Молдова',rs:'Сербия',hu:'Венгрия',sk:'Словакия',ie:'Ирландия',is:'Исландия',th:'Таиланд',id:'Индонезия',my:'Малайзия',vn:'Вьетнам',ph:'Филиппины',za:'ЮАР',cl:'Чили',co:'Колумбия',pe:'Перу',nz:'Новая Зеландия'};
+function inferCountryFromName(server){
+ const text=[server.name,server.tag,server.address,server.remark].filter(Boolean).join(' ').toLowerCase();
+ for(const [code,aliases] of Object.entries(COUNTRY_ALIASES)){
+  for(const alias of aliases){
+   const escaped=alias.replace(/[.*+?^${}()|[\]\\]/g,'\\const countryCache={};');
+   if(new RegExp('(^|[^a-zа-яё0-9])'+escaped+'([^a-zа-яё0-9]|$)','i').test(text)){
+    return (COUNTRY_NAMES[code]||alias)+' ('+code.toUpperCase()+')';
+   }
+  }
+ }
+ return '';
+}
 async function detectServerCountry(host){
  if(!host)return '';
  if(countryCache[host])return countryCache[host];
@@ -146,8 +216,9 @@ function detectCountries(){
   let changed=false;
   for(const server of sub.servers){
    if(!server.country&&server.address){
-    const country=await detectServerCountry(server.address);
-    if(country){server.country=country;changed=true}
+    let country=await detectServerCountry(server.address);
+    if(!country)country=inferCountryFromName(server);
+    if(country){server.country=country;server.countrySource=countryCache[server.address]?'ip':'name';changed=true}
    }
   }
   if(changed){saveStore();renderSubscriptions()}
