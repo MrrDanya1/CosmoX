@@ -151,3 +151,12 @@ body{background:radial-gradient(ellipse at 50% 32%,#173522 0%,#09140d 48%,#05080
 .featured-country-label .server-map-label-inner{padding:8px 13px;border:1.5px solid #a4ff45;background:rgba(10,24,12,.97);color:#f3ffe9;font-size:14px;box-shadow:0 0 18px #9cff4540,0 4px 15px #000b}
 @media(max-width:420px){.globe-wrap{height:105vw}#globe{width:100vw;height:100vw}.selected-server-card{min-height:72px;padding:10px 12px}}
 @media(min-width:700px){.globe-wrap{height:590px}}
+
+/* Globe visibility and responsive sizing */
+.globe-wrap{display:grid!important;place-items:center!important;position:relative!important;width:100%;height:min(112vw,560px)!important;min-height:340px!important;margin:0 -14px!important;overflow:hidden!important}
+#globe{display:block!important;position:relative!important;width:min(96vw,540px)!important;height:min(96vw,540px)!important;min-width:280px;min-height:280px;max-width:540px!important;max-height:540px!important;z-index:2!important;visibility:visible!important;opacity:1!important}
+#globe canvas{display:block!important;width:100%!important;height:100%!important}
+.globe-halo{z-index:0!important;pointer-events:none}
+.top-actions{z-index:8}
+.server-map-label{z-index:4}
+@media(max-width:420px){.globe-wrap{height:108vw!important;min-height:320px!important}#globe{width:96vw!important;height:96vw!important}}
