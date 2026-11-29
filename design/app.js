@@ -531,5 +531,40 @@ renderSubscriptions();
 detectCountries();
 if(subscriptions.length&&subscriptions[0].servers.length){selectImported(0,0)}else{updateSelectedCard('Выбери сервер','🌐','— мс','0 серверов','Добавь подписку или выбери сервер')}
 
-start();
-})();
+loadGlobeDependencies().then(start).catch(error=>{
+ console.error('CosmoX globe initialization:',error);
+ const host=document.getElementById('globe');
+ host.innerHTML='<div class="globe-load-error">Не удалось загрузить 3D-глобус<br><small>Проверь интернет и нажми «Обновить»</small></div>';
+ notify('Ошибка загрузки глобуса');
+});
+function loadScript(url){
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src=url;script.async=true;
+  script.onload=()=>resolve();
+  script.onerror=()=>reject(new Error('Не загрузился '+url));
+  document.head.appendChild(script);
+ });
+}
+async function loadWithFallback(urls,check){
+ if(check())return;
+ let lastError;
+ for(const url of urls){
+  try{await loadScript(url);if(check())return}catch(error){lastError=error}
+ }
+ throw lastError||new Error('Библиотека недоступна');
+}
+async function loadGlobeDependencies(){
+ await loadWithFallback([
+  'https://cdn.jsdelivr.net/npm/globe.gl@2.45.0/dist/globe.gl.min.js',
+  'https://unpkg.com/globe.gl@2.45.0'
+ ],()=>typeof window.Globe==='function');
+ await loadWithFallback([
+  'https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js'
+ ],()=>!!(window.d3&&window.d3.geoEquirectangular));
+ await loadWithFallback([
+  'https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js',
+  'https://unpkg.com/topojson-client@3'
+ ],()=>!!window.topojson);
+}
