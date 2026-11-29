@@ -1,5 +1,7 @@
 (function(){
 const toast=document.getElementById('toast');
+// Set your deployed Cloudflare Worker URL here.
+const SUBSCRIPTION_PROXY_URL='';
 let selected='nl',connected=false,globe=null,selectedImported=null;
 const places={nl:{name:'Нидерланды',flag:'🇳🇱',lat:52.13,lng:5.29},it:{name:'Италия',flag:'🇮🇹',lat:41.87,lng:12.56},kz:{name:'Казахстан',flag:'🇰🇿',lat:48.02,lng:66.92},us:{name:'США',flag:'🇺🇸',lat:39.5,lng:-98.35},at:{name:'Австрия',flag:'🇦🇹',lat:47.6,lng:14.1}};
 function notify(s){toast.textContent=s;toast.classList.add('show');clearTimeout(window._cosmoToast);window._cosmoToast=setTimeout(()=>toast.classList.remove('show'),2200)}
@@ -323,6 +325,18 @@ function renderSubscriptions(){
   card.append(actions);subList.append(card);
  });
 }
+async function fetchSubscriptionText(url){
+ if(SUBSCRIPTION_PROXY_URL){
+  const response=await fetch(SUBSCRIPTION_PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Ошибка прокси HTTP '+response.status);
+  if(typeof data.content!=='string')throw new Error('Прокси вернул некорректный ответ');
+  return data.content;
+ }
+ const response=await fetch(url,{cache:'no-store'});
+ if(!response.ok)throw new Error('HTTP '+response.status);
+ return response.text();
+}
 async function importSubscription(){
  const url=document.getElementById('sub-url').value.trim();
  const pasted=document.getElementById('sub-json').value.trim();
@@ -330,7 +344,13 @@ async function importSubscription(){
  let raw=pasted,sourceUrl='';
  if(url){
   if(url.startsWith('vless://'))raw=url;
-  else{sourceUrl=url;try{const response=await fetch(url);if(!response.ok)throw new Error('HTTP '+response.status);raw=await response.text()}catch(e){if(!pasted)throw new Error('Не удалось загрузить ссылку. Возможно, сервер запрещает CORS. Вставь содержимое подписки вручную.');}}
+  else{
+   sourceUrl=url;
+   try{raw=await fetchSubscriptionText(url)}
+   catch(e){
+    if(!pasted)throw new Error(SUBSCRIPTION_PROXY_URL?'Не удалось загрузить подписку через прокси: '+e.message:'Ссылка блокирует браузерный CORS. Для автоматической загрузки нужен личный прокси; пока вставь содержимое подписки вручную.');
+   }
+  }
  }
  const servers=parseImported(raw);
  const name=sourceUrl?new URL(sourceUrl).hostname:(servers.length===1?servers[0].name:'Импортированная подписка');
@@ -342,9 +362,8 @@ async function refreshSubscription(index,button){
  const sub=subscriptions[index];if(!sub?.url)return;
  button.disabled=true;button.textContent='Обновление…';
  try{
-  const response=await fetch(sub.url,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
-  const servers=parseImported(await response.text());if(!servers.length)throw new Error('Подписка пуста');
-  sub.servers=servers;sub.updatedAt=Date.now();saveStore();renderSubscriptions();notify('Подписка обновлена: '+servers.length+' серверов');
+  const servers=parseImported(await fetchSubscriptionText(sub.url));if(!servers.length)throw new Error('Подписка пуста');
+  sub.servers=servers;sub.updatedAt=Date.now();saveStore();renderSubscriptions();detectCountries();notify('Подписка обновлена: '+servers.length+' серверов');
  }catch(e){notify('Не удалось обновить: '+e.message)}
  finally{button.disabled=false;button.textContent='↻ Обновить'}
 }
