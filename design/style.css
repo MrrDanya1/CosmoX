@@ -98,3 +98,23 @@ header,.eyebrow,.heading,.sub,.status,.globe-help{display:none!important}
 .settings-feature span{font-size:10px;line-height:1.45;color:#91a08f}
 .settings-footer{padding:12px 8px 4px;color:#738372;font-size:9px;line-height:1.45;border-top:1px solid #26372a;margin-top:10px}
 @media(max-width:420px){.settings-panel{left:5px;right:5px;padding:10px}.settings-tab{padding:8px}}
+
+/* Список стран под глобусом и раскрывающийся список серверов */
+.countries-section{margin-top:8px}
+.country-list{display:grid;gap:8px}
+.country-card{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:linear-gradient(110deg,#141e16,#0e1510)}
+.country-row{display:flex;align-items:center;gap:11px;width:100%;padding:13px;border:0;background:transparent;color:var(--white);text-align:left;cursor:pointer}
+.country-flag{font-size:21px;width:28px;text-align:center}
+.country-name{flex:1;min-width:0;font-size:13px;font-weight:850}
+.country-ping{font-size:11px;color:var(--green);font-weight:850;white-space:nowrap}
+.country-total{min-width:22px;height:22px;padding:0 6px;display:grid;place-items:center;border-radius:7px;background:#20321e;color:#b5ed83;font-size:10px;font-weight:850}
+.country-row[aria-expanded=true]{background:#1b2b1c}
+.country-details{padding:0 10px 8px;border-top:1px solid #26372a}
+.country-details[hidden]{display:none}
+.country-server{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 7px;border:0;border-bottom:1px solid #203023;background:transparent;color:#eaf4e7;text-align:left}
+.country-server:last-child{border-bottom:0}
+.country-server.chosen{background:#1a2a19;outline:1px solid #8bdc4a;border-radius:8px}
+.country-server-info{display:grid;gap:4px;min-width:0}
+.country-server-info strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.country-server-info small{font-size:9px;color:#91a08f;overflow-wrap:anywhere}
+.country-server-ping{font-size:10px;color:var(--green);white-space:nowrap}
