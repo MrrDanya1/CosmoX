@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b08">
 <title>CosmoX Globe</title>
-<link rel="stylesheet" href="./style.css?v=15">
+<link rel="stylesheet" href="./style.css?v=16">
 </head>
 <body>
 <main class="app">
@@ -77,11 +77,15 @@
 <div class="globe-halo"></div>
 <div id="globe" aria-label="Интерактивный трёхмерный глобус"></div><div class="globe-caption">3D EARTH · COSMOX NODES</div>
 </section>
-<section class="section countries-section"><div class="section-top"><div class="section-title">Страны</div><div class="count" id="country-count">0 СТРАН</div></div>
-<div class="country-list" id="country-list"><div class="empty-subs">Добавь подписки — страны появятся здесь автоматически.</div></div>
-<button class="servers-select" id="servers-select" type="button"><span class="servers-select-label">СЕРВЕРЫ</span><strong id="active-server-name">Выбрать сервер</strong><span class="servers-select-arrow">⌄</span></button>
+<section class="section countries-section">
+<div class="country-list" id="country-list" hidden><div class="empty-subs">Добавь подписки — страны появятся здесь автоматически.</div></div>
+<button class="selected-server-card" id="servers-select" type="button" aria-label="Выбрать сервер">
+ <span class="selected-server-flag" id="selected-server-flag">🇰🇿</span>
+ <span class="selected-server-main"><strong id="active-server-name">Казахстан</strong><small id="selected-server-caption">Выбранный сервер</small></span>
+ <span class="selected-server-meta"><strong id="selected-server-ping">— мс</strong><small id="selected-server-count">1 сервер</small></span>
+ <span class="servers-select-arrow">⌄</span>
+</button>
 <button class="connect" id="connect">⚡ Подключиться</button>
-<p class="note">Нажми на страну, чтобы увидеть все её серверы из разных подписок.</p>
 </section>
 <section class="subscriptions-section">
  <div class="section-top"><div class="section-title">Мои подписки</div><div class="count" id="sub-count">0 ПОДПИСОК</div></div>
@@ -101,5 +105,5 @@
 <script src="https://unpkg.com/globe.gl@2.45.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-<script src="./app.js?v=40" defer></script>
+<script src="./app.js?v=41" defer></script>
 </body></html>
