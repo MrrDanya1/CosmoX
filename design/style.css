@@ -124,3 +124,30 @@ header,.eyebrow,.heading,.sub,.status,.globe-help{display:none!important}
 
 /* Кнопка выбора сервера над подключением */
 .servers-select{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:12px 14px;border:1px solid #42613a;border-radius:14px;background:linear-gradient(110deg,#17251a,#0d1510);color:#eaf4e7;text-align:left;cursor:pointer}.servers-select-label{flex:none;color:#a4ff45;font-size:10px;font-weight:950;letter-spacing:.8px}.servers-select strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800}.servers-select-arrow{color:#a4ff45;font-size:20px}.connect{margin-top:8px}
+
+/* CosmoX main screen — globe-first layout */
+body{background:radial-gradient(ellipse at 50% 32%,#173522 0%,#09140d 48%,#050806 100%);overflow-x:hidden}
+.app{padding:8px 14px 28px;max-width:560px}
+.globe-wrap{height:min(105vw,590px);margin:-4px -14px 0;overflow:visible}
+#globe{width:min(98vw,550px);height:min(98vw,550px);max-width:550px;max-height:550px;box-shadow:0 0 0 1px #7fff5c55,0 0 45px #75ff4a24}
+.globe-halo{width:min(100vw,560px);height:min(100vw,560px);background:radial-gradient(circle,#82ff451d 0%,#5aff1908 52%,transparent 73%)}
+.top-actions{top:12px;left:15px;right:15px}
+.top-action{width:46px;height:46px;border-radius:14px;background:rgba(7,15,9,.88);border-color:#355a39}
+.section.countries-section{margin:2px 0 0}
+.country-list{display:grid;gap:7px;margin:0 0 10px}
+.country-list[hidden]{display:none}
+.country-card{background:#0d1710;border-color:#263e2b}
+.selected-server-card{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;margin:0;padding:12px 14px;border:1px solid #294c30;border-radius:17px;background:linear-gradient(115deg,#14251a,#0b140e);color:#eff9ec;text-align:left;box-shadow:0 8px 28px #0005;cursor:pointer}
+.selected-server-flag{display:grid;place-items:center;flex:none;width:45px;height:45px;border-radius:13px;background:#1d3221;font-size:27px}
+.selected-server-main{display:grid;gap:5px;flex:1;min-width:0}
+.selected-server-main strong{font-size:15px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.selected-server-main small,.selected-server-meta small{font-size:10px;color:#829886}
+.selected-server-meta{display:grid;gap:5px;text-align:right}
+.selected-server-meta strong{font-size:12px;color:#a4ff45;font-weight:900;white-space:nowrap}
+.servers-select-arrow{font-size:19px;color:#a4ff45}
+.connect{margin-top:12px;min-height:57px;border-radius:16px;background:linear-gradient(105deg,#b4ff61,#8be93c);box-shadow:0 7px 25px #8cf33b22;font-size:15px;letter-spacing:.1px}
+.subscriptions-section{margin-top:26px}
+.server-map-label-inner{padding:5px 9px;border-radius:8px;background:rgba(7,15,9,.91);border-color:#5f9a50;font-size:10px;box-shadow:0 3px 14px #0009}
+.featured-country-label .server-map-label-inner{padding:8px 13px;border:1.5px solid #a4ff45;background:rgba(10,24,12,.97);color:#f3ffe9;font-size:14px;box-shadow:0 0 18px #9cff4540,0 4px 15px #000b}
+@media(max-width:420px){.globe-wrap{height:105vw}#globe{width:100vw;height:100vw}.selected-server-card{min-height:72px;padding:10px 12px}}
+@media(min-width:700px){.globe-wrap{height:590px}}
