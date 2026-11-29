@@ -14,10 +14,57 @@
  <button class="top-action" id="settings-button" aria-label="Настройки" title="Настройки">⚙</button>
  <button class="top-action plus-action" id="plus-button" aria-label="Добавить" title="Добавить">＋</button>
 </div>
-<div class="action-menu" id="settings-menu" hidden>
- <div class="menu-heading">Настройки</div>
- <label class="setting-row"><span>Автоповорот глобуса</span><input id="autorotate-toggle" type="checkbox" checked></label>
- <button class="menu-item" id="about-button">О CosmoX</button>
+<div class="settings-panel" id="settings-menu" hidden>
+ <div class="settings-head"><div><div class="menu-heading">Настройки CosmoX</div><div class="settings-subtitle">Параметры клиента и подключения</div></div><button class="settings-close" id="settings-close" aria-label="Закрыть">×</button></div>
+ <div class="settings-tabs">
+  <button class="settings-tab active" data-tab="general">Основные</button><button class="settings-tab" data-tab="network">Сеть</button><button class="settings-tab" data-tab="routing">Маршруты</button><button class="settings-tab" data-tab="apps">Приложения</button><button class="settings-tab" data-tab="advanced">Дополнительно</button>
+ </div>
+ <div class="settings-content" data-content="general">
+  <div class="settings-group-title">Внешний вид</div>
+  <label class="setting-row"><span>Автоповорот глобуса</span><input id="autorotate-toggle" type="checkbox" checked></label>
+  <label class="setting-row"><span>Показывать флаги серверов</span><input id="flags-toggle" type="checkbox" checked></label>
+  <div class="settings-group-title">Подключение</div>
+  <label class="setting-row"><span>Автоподключение при запуске</span><input data-setting="autoConnect" type="checkbox"></label>
+  <label class="setting-row"><span>Переподключаться при обрыве</span><input data-setting="reconnect" type="checkbox" checked></label>
+  <label class="setting-row"><span>Запоминать последний сервер</span><input data-setting="rememberServer" type="checkbox" checked></label>
+ </div>
+ <div class="settings-content" data-content="network" hidden>
+  <div class="settings-group-title">DNS</div>
+  <div class="setting-control"><label for="dns-mode">Режим DNS</label><select id="dns-mode" data-setting="dnsMode"><option value="system">Системный DNS</option><option value="cloudflare">Cloudflare · 1.1.1.1</option><option value="google">Google · 8.8.8.8</option><option value="quad9">Quad9 · 9.9.9.9</option><option value="custom">Свой DNS</option></select></div>
+  <input class="settings-input" id="custom-dns" data-setting="customDns" placeholder="Например, 1.1.1.1" hidden>
+  <label class="setting-row"><span>Защита от DNS-утечек</span><input data-setting="dnsLeak" type="checkbox" checked></label>
+  <div class="settings-group-title">Режим туннеля</div>
+  <div class="setting-control"><label for="tunnel-mode">Тип маршрутизации трафика</label><select id="tunnel-mode" data-setting="tunnelMode"><option value="vpn">Весь трафик через VPN</option><option value="proxy">Только прокси-трафик</option><option value="bypass">Исключения из VPN</option></select></div>
+  <div class="settings-hint">Эти параметры сохраняются в веб-профиле. Реальное управление DNS и системным туннелем будет работать в Android-приложении.</div>
+ </div>
+ <div class="settings-content" data-content="routing" hidden>
+  <div class="settings-group-title">Правила маршрутизации</div>
+  <div class="setting-control"><label for="default-route">По умолчанию</label><select id="default-route" data-setting="defaultRoute"><option value="proxy">Proxy — через VPN</option><option value="direct">Direct — напрямую</option><option value="block">Block — блокировать</option></select></div>
+  <div class="setting-control"><label for="private-route">Локальные адреса</label><select id="private-route" data-setting="privateRoute"><option value="direct">Direct — напрямую</option><option value="proxy">Proxy — через VPN</option><option value="block">Block — блокировать</option></select></div>
+  <div class="settings-group-title">Домены и адреса</div>
+  <textarea class="settings-input settings-rules" id="route-rules" data-setting="routeRules" rows="4" placeholder="Один домен или IP на строку"></textarea>
+  <div class="setting-control"><label for="custom-route">Для добавленных правил</label><select id="custom-route" data-setting="customRoute"><option value="direct">Direct</option><option value="proxy">Proxy</option><option value="block">Block</option></select></div>
+  <div class="settings-hint">Редактор правил доступен для настройки профиля. Применение правил к сетевому трафику требует VPN-ядра.</div>
+ </div>
+ <div class="settings-content" data-content="apps" hidden>
+  <div class="settings-group-title">Раздельное туннелирование</div>
+  <div class="settings-feature"><strong>Выбор приложений</strong><span>В браузере нельзя получить список установленных приложений устройства.</span></div>
+  <div class="settings-feature"><strong>Только выбранные приложения</strong><span>Будет доступно в Android-версии CosmoX.</span></div>
+  <div class="settings-feature"><strong>Исключить приложения из VPN</strong><span>Настройка Android VPNService, недоступна веб-сайту.</span></div>
+  <div class="settings-hint">Сейчас можно подготовить профиль, но применить его к приложениям получится только в приложении.</div>
+ </div>
+ <div class="settings-content" data-content="advanced" hidden>
+  <div class="settings-group-title">Проверка соединения</div>
+  <div class="setting-control"><label for="ping-url">Адрес для проверки</label><input id="ping-url" class="settings-input" data-setting="pingUrl" placeholder="https://www.gstatic.com/generate_204"></div>
+  <div class="setting-control"><label for="ping-interval">Интервал проверки</label><select id="ping-interval" data-setting="pingInterval"><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="60">1 минута</option><option value="300">5 минут</option></select></div>
+  <label class="setting-row"><span>Показывать уведомления о сбоях</span><input data-setting="errorNotifications" type="checkbox" checked></label>
+  <div class="settings-group-title">Подписки</div>
+  <label class="setting-row"><span>Обновлять подписки вручную</span><input data-setting="manualUpdates" type="checkbox" checked></label>
+  <div class="setting-control"><label for="sub-interval">Период автообновления</label><select id="sub-interval" data-setting="subInterval"><option value="0">Выключено</option><option value="6">Каждые 6 часов</option><option value="12">Каждые 12 часов</option><option value="24">Раз в сутки</option></select></div>
+  <div class="settings-group-title">О программе</div><button class="menu-item" id="about-button">О CosmoX</button>
+  <button class="menu-item" id="reset-settings">Сбросить настройки</button>
+ </div>
+ <div class="settings-footer">Настройки сайта сохраняются на этом устройстве. Системные VPN-функции появятся в Android-приложении.</div>
 </div>
 <div class="action-menu plus-menu" id="plus-menu" hidden>
  <div class="menu-heading">Добавить конфигурацию</div>
