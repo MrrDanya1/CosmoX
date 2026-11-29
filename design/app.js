@@ -33,9 +33,9 @@ function start(){
  if(typeof window.Globe!=='function'){notify('3D-глобус не загрузился. Проверь интернет и обнови страницу.');return}
  const host=document.getElementById('globe');
  globe=window.Globe()(host).backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#80cdb0').atmosphereAltitude(0.075)
- .pointsData(Object.entries(places).map(([id,p])=>({id,name:p.name,lat:p.lat,lng:p.lng})))
+ .pointsData([])
  .pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.018).pointRadius(0.32).pointResolution(16)
- .htmlElementsData(Object.entries(places).map(([id,p])=>({id,name:p.name,flag:p.flag,lat:p.lat,lng:p.lng})))
+ .htmlElementsData([])
  .htmlLat('lat').htmlLng('lng').htmlAltitude(0.065)
  .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.dataset.lat=d.lat;el.dataset.lng=d.lng;el.dataset.serverId=d.id;el.setAttribute('role','button');el.setAttribute('aria-label','Выбрать сервер: '+d.name);el.style.pointerEvents='auto';el.style.cursor='pointer';el.addEventListener('click',e=>{e.stopPropagation();choose(d.id)});const inner=document.createElement('span');inner.className='server-map-label-inner';inner.textContent=d.flag+' '+d.name;el.appendChild(inner);return el;})
  .onPointClick(p=>choose(p.id));
@@ -308,14 +308,13 @@ function renderCountryList(){
  const host=document.getElementById('country-list');if(!host)return;
  const groups=new Map();
  subscriptions.forEach((sub,si)=>sub.servers.forEach((server,vi)=>{
-  if(!server.country)return;
-  const code=countryCode(server.country),key=code||countryName(server.country).toLowerCase();
-  if(!groups.has(key))groups.set(key,{country:server.country,servers:[]});
+  const code=countryCode(server.country),key=code||'unknown';
+  if(!groups.has(key))groups.set(key,{country:server.country||'Страна не определена',servers:[]});
   groups.get(key).servers.push({server,si,vi});
  }));
  const list=[...groups.entries()].sort((a,b)=>countryName(a[1].country).localeCompare(countryName(b[1].country),'ru'));
- document.getElementById('country-count').textContent=list.length+' СТРАН';
- if(!list.length){host.innerHTML='<div class="empty-subs">Страны появятся после определения страны серверов.</div>';return}
+ document.getElementById('country-count').textContent=list.filter(([key])=>key!=='unknown').length+' СТРАН';
+ if(!list.length){host.innerHTML='<div class="empty-subs">Сначала добавь подписку с серверами.</div>';return}
  host.innerHTML='';
  list.forEach(([key,group])=>{
   const card=document.createElement('article');card.className='country-card';
