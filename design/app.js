@@ -109,7 +109,7 @@ function decodeSubText(value){
  let text=String(value||'').trim();
  if(!text)return '';
  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)&&!text.startsWith('{')&&!text.startsWith('[')){
-  const compact=text.replace(/\\s/g,'');
+  const compact=text.replace(/\s/g,'');
   try{
    const normalized=compact.replace(/-/g,'+').replace(/_/g,'/');
    const binary=atob(normalized+'='.repeat((4-normalized.length%4)%4));
@@ -120,7 +120,7 @@ function decodeSubText(value){
  return text;
 }
 function decodeBase64Text(value){
- const normalized=String(value||'').replace(/-/g,'+').replace(/_/g,'/').replace(/\\s/g,'');
+ const normalized=String(value||'').replace(/-/g,'+').replace(/_/g,'/').replace(/\s/g,'');
  const binary=atob(normalized+'='.repeat((4-normalized.length%4)%4));
  return new TextDecoder().decode(Uint8Array.from(binary,c=>c.charCodeAt(0)));
 }
@@ -176,7 +176,7 @@ function parseJsonOutbounds(data){
 }
 function parseImported(raw){
  const text=decodeSubText(raw);
- const lines=text.split(/[\\r\\n]+/).map(x=>x.trim()).filter(Boolean);
+ const lines=text.split(/[\r\n]+/).map(x=>x.trim()).filter(Boolean);
  const links=lines.map(parseUriLine).filter(Boolean);
  if(links.length)return links;
  let data;try{data=JSON.parse(text)}catch(e){throw new Error('Формат не распознан. Нужна ссылка VLESS/VMess/Trojan/SS/SOCKS/Hysteria2 или JSON-конфиг')}
@@ -247,7 +247,7 @@ function inferCountryFromName(server){
  const text=[server.name,server.tag,server.address,server.remark].filter(Boolean).join(' ').toLowerCase();
  for(const [code,aliases] of Object.entries(COUNTRY_ALIASES)){
   for(const alias of aliases){
-   const escaped=alias.replace(/[.*+?^${}()|[\]\\]/g,'\\const countryCache={};');
+   const escaped=alias.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
    if(new RegExp('(^|[^a-zа-яё0-9])'+escaped+'([^a-zа-яё0-9]|$)','i').test(text)){
     return (COUNTRY_NAMES[code]||alias)+' ('+code.toUpperCase()+')';
    }
