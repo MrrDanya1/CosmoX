@@ -535,10 +535,10 @@ function drawFallbackGlobe(){
  host.innerHTML='';
  const canvas=document.createElement('canvas');
  canvas.setAttribute('aria-label','Интерактивный глобус CosmoX');
- canvas.style.cssText='display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab';
+ canvas.style.cssText='display:block;width:100%;height:100%;touch-action:pan-y;cursor:pointer';
  host.appendChild(canvas);
  const ctx=canvas.getContext('2d');
- let rotation=25,tilt=-8,dragging=false,lastX=0,lastY=0,lastTime=0,raf=0;
+ let rotation=25,tilt=-8,dragging=false,lastX=0,lastY=0,startX=0,startY=0,moved=false,raf=0;
  const land=[
  [[-168,70],[-140,60],[-125,50],[-130,42],[-118,32],[-108,23],[-97,18],[-83,9],[-78,25],[-80,36],[-67,48],[-55,52],[-60,62],[-90,72],[-120,74]],
  [[-82,12],[-70,8],[-60,-5],[-50,-5],[-42,-22],[-52,-40],[-68,-55],[-76,-35]],
@@ -569,12 +569,15 @@ function drawFallbackGlobe(){
   raf=requestAnimationFrame(frame);
  }
  resize();window.addEventListener('resize',resize);
- canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;lastTime=Date.now();canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'});
- canvas.addEventListener('pointermove',e=>{if(!dragging)return;rotation+=(e.clientX-lastX)*.45;tilt=Math.max(-65,Math.min(65,tilt+(e.clientY-lastY)*.35));lastX=e.clientX;lastY=e.clientY});
- const release=()=>{dragging=false;canvas.style.cursor='grab'};
+ canvas.addEventListener('pointerdown',e=>{dragging=true;moved=false;startX=lastX=e.clientX;startY=lastY=e.clientY;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'});
+ canvas.addEventListener('pointermove',e=>{if(!dragging)return;if(Math.hypot(e.clientX-startX,e.clientY-startY)>8)moved=true;rotation+=(e.clientX-lastX)*.45;tilt=Math.max(-65,Math.min(65,tilt+(e.clientY-lastY)*.35));lastX=e.clientX;lastY=e.clientY});
+ const release=()=>{if(!dragging)return;dragging=false;canvas.style.cursor='pointer';if(!moved)document.getElementById('connect')?.click()};
  canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
  cancelAnimationFrame(raf);frame();
 }
+
+// Draw the 2D rotating Earth immediately. A tap on the planet runs the same action as the Connect button.
+drawFallbackGlobe();
 
 function loadScript(url){
  return new Promise((resolve,reject)=>{
@@ -601,7 +604,4 @@ async function loadGlobeDependencies(){
 }
 
 // Start the 3D Earth after the globe library has loaded.
-loadGlobeDependencies().then(start).catch(error=>{
- console.error('CosmoX globe initialization:',error);
- notify('Не удалось загрузить 3D-глобус: '+error.message);
-});
+// 2D-глобус работает автономно, без внешних библиотек и WebGL.
