@@ -75,7 +75,37 @@
 </div>
 <input id="qr-file" type="file" accept="image/*" hidden>
 <div class="globe-halo"></div>
-<div id="globe" aria-label="Интерактивный трёхмерный глобус"></div><div class="globe-caption">3D EARTH · COSMOX NODES</div>
+<div id="globe" aria-label="Интерактивный трёхмерный глобус">
+<svg id="globe-static" viewBox="0 0 600 600" role="img" aria-label="Глобус Земли" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%">
+<defs>
+ <radialGradient id="earthOcean" cx="34%" cy="27%" r="78%"><stop offset="0" stop-color="#83d6c5"/><stop offset=".58" stop-color="#398f83"/><stop offset="1" stop-color="#123b36"/></radialGradient>
+ <radialGradient id="earthShade" cx="32%" cy="25%" r="78%"><stop offset=".48" stop-color="#00110b" stop-opacity="0"/><stop offset="1" stop-color="#00100b" stop-opacity=".65"/></radialGradient>
+ <clipPath id="earthClip"><circle cx="300" cy="300" r="278"/></clipPath>
+ <filter id="earthGlow"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<circle cx="300" cy="300" r="286" fill="#80ff5b" opacity=".12" filter="url(#earthGlow)"/>
+<circle cx="300" cy="300" r="278" fill="url(#earthOcean)" stroke="#a5ff7c" stroke-opacity=".72" stroke-width="2"/>
+<g clip-path="url(#earthClip)">
+ <g fill="none" stroke="#c5f5df" stroke-opacity=".22" stroke-width="1.5">
+  <ellipse cx="300" cy="300" rx="120" ry="278"/><ellipse cx="300" cy="300" rx="220" ry="278"/>
+  <ellipse cx="300" cy="300" rx="278" ry="90"/><ellipse cx="300" cy="300" rx="278" ry="180"/>
+  <path d="M22 300H578M35 205H565M35 395H565"/>
+ </g>
+ <g fill="#c6dda0" stroke="#e4edc1" stroke-opacity=".75" stroke-width="2" stroke-linejoin="round">
+  <path d="M82 145L115 102 161 82 204 91 224 119 213 145 236 164 225 190 195 196 179 221 151 218 137 245 115 229 108 198 82 181Z"/>
+  <path d="M172 250L203 258 222 285 215 322 198 347 190 388 168 421 151 390 153 353 137 322 144 284Z"/>
+  <path d="M278 135L305 111 344 115 361 136 391 130 425 146 462 143 496 169 486 193 451 199 433 220 404 216 389 238 358 227 344 204 316 204 299 183 273 177Z"/>
+  <path d="M296 226L330 220 356 242 365 278 348 311 338 349 315 382 291 358 285 320 266 288 273 254Z"/>
+  <path d="M414 365L449 351 480 369 487 398 464 421 433 414 411 392Z"/>
+  <path d="M252 95L270 81 288 92 282 111 263 116Z"/>
+ </g>
+ <g fill="none" stroke="#e5efc4" stroke-opacity=".4" stroke-width="1">
+  <path d="M105 150l43 16 28-6 28 18M145 290l30 12 23 37M300 148l30 23 44-5 40 22M299 254l33 18 18 33"/>
+ </g>
+ <circle cx="300" cy="300" r="278" fill="url(#earthShade)"/>
+</g>
+<circle cx="300" cy="300" r="278" fill="none" stroke="#b3ff8b" stroke-opacity=".45" stroke-width="2"/>
+</svg></div><div class="globe-caption">3D EARTH · COSMOX NODES</div>
 </section>
 <section class="section countries-section">
 <div class="country-list" id="country-list" hidden><div class="empty-subs">Добавь подписки — страны появятся здесь автоматически.</div></div>
@@ -102,5 +132,5 @@
  <p class="note">Подписки хранятся только в этом браузере. Если браузер блокирует URL по CORS, вставь содержимое подписки вручную.</p>
 </section>
 </main><div class="toast" id="toast"></div>
-<script src="./app.js?v=48" defer></script>
+<script src="./app.js?v=49" defer></script>
 </body></html>
