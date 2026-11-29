@@ -36,7 +36,7 @@ function start(){
  .pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.018).pointRadius(0.32).pointResolution(16)
  .htmlElementsData([{name:'Нидерланды',lat:places.nl.lat,lng:places.nl.lng},{name:'Италия',lat:places.it.lat,lng:places.it.lng}])
  .htmlLat('lat').htmlLng('lng').htmlAltitude(0.065)
- .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.textContent=d.name;el.dataset.lat=d.lat;el.dataset.lng=d.lng;return el;})
+ .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.dataset.lat=d.lat;el.dataset.lng=d.lng;const inner=document.createElement('span');inner.className='server-map-label-inner';inner.textContent=(d.lat===places.nl.lat?'🇳🇱 ':'🇮🇹 ')+d.name;el.appendChild(inner);return el;})
  .onPointClick(p=>choose(p.id));
  globe.width(host.clientWidth).height(host.clientHeight);
  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
@@ -63,7 +63,8 @@ function start(){
    const distance=Math.hypot(pos.x-w/2,pos.y-h/2)/radius;
    const visible=Math.max(0,Math.min(1,(0.9-distance)/0.22));
    const scale=1.35-0.8*Math.min(1,distance/0.9);
-   el.style.setProperty('--label-scale',scale.toFixed(3));
+   const inner=el.querySelector('.server-map-label-inner');
+   if(inner)inner.style.transform='scale('+scale.toFixed(3)+')';
    el.style.opacity=visible.toFixed(3);
    el.style.visibility=visible>0.02?'visible':'hidden';
   });
