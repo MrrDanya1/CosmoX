@@ -303,7 +303,7 @@ function detectCountries(){
 }
 function countryFlag(country){
  const text=String(country||'').trim();
- const m=text.match(/\\(([A-Z]{2})\\)/);
+ const m=text.match(/\(([A-Z]{2})\)/);
  let code=m?m[1].toLowerCase():'';
  if(!code){
   const lower=text.toLowerCase();
