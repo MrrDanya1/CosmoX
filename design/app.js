@@ -109,30 +109,80 @@ function saveStore(){localStorage.setItem(STORE_KEY,JSON.stringify(subscriptions
 function decodeSubText(value){
  let text=String(value||'').trim();
  if(!text)return '';
- if(!text.includes('://')&&!text.startsWith('{')&&!text.startsWith('[')){
-  try{text=decodeURIComponent(escape(atob(text.replace(/\s/g,''))))}catch(e){}
+ if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)&&!text.startsWith('{')&&!text.startsWith('[')){
+  const compact=text.replace(/\\s/g,'');
+  try{
+   const normalized=compact.replace(/-/g,'+').replace(/_/g,'/');
+   const binary=atob(normalized+'='.repeat((4-normalized.length%4)%4));
+   const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+   text=new TextDecoder().decode(bytes);
+  }catch(e){}
  }
  return text;
 }
-function parseVlessLine(line){
+function decodeBase64Text(value){
+ const normalized=String(value||'').replace(/-/g,'+').replace(/_/g,'/').replace(/\\s/g,'');
+ const binary=atob(normalized+'='.repeat((4-normalized.length%4)%4));
+ return new TextDecoder().decode(Uint8Array.from(binary,c=>c.charCodeAt(0)));
+}
+function parseVmessLine(line){
  try{
-  const u=new URL(line.trim());if(u.protocol!=='vless:')return null;
-  const name=decodeURIComponent((u.hash||'').slice(1))||u.hostname;
-  return {name,protocol:'VLESS',address:u.hostname,port:Number(u.port||443),link:line.trim(),country:'',id:u.username||'',sni:u.searchParams.get('sni')||'',type:u.searchParams.get('type')||'tcp'};
+  const payload=decodeBase64Text(line.slice('vmess://'.length));
+  const d=JSON.parse(payload);
+  if(!d.add||!d.port) return null;
+  return {name:d.ps||d.remarks||d.add,protocol:'VMess',address:d.add,port:Number(d.port),id:d.id||'',country:'',sni:d.sni||d.host||'',type:d.net||'tcp',security:d.tls||'',link:line};
  }catch(e){return null}
+}
+function parseUriLine(line){
+ const raw=line.trim();
+ if(/^vmess:\/\//i.test(raw))return parseVmessLine(raw);
+ try{
+  const u=new URL(raw),scheme=u.protocol.replace(':','').toLowerCase();
+  const protocols={vless:'VLESS',trojan:'Trojan',ss:'Shadowsocks',socks:'SOCKS',socks5:'SOCKS',hy2:'Hysteria2',hysteria2:'Hysteria2'};
+  if(!protocols[scheme])return null;
+  let address=u.hostname,port=Number(u.port||443),id='',password='',method='',name=decodeURIComponent((u.hash||'').slice(1))||address;
+  if(scheme==='vless')id=decodeURIComponent(u.username||'');
+  else if(scheme==='trojan'||scheme==='hy2'||scheme==='hysteria2')password=decodeURIComponent(u.username||'');
+  else if(scheme==='socks'||scheme==='socks5'){id=decodeURIComponent(u.username||'');password=decodeURIComponent(u.password||'')}
+  else if(scheme==='ss'){
+   let userinfo=u.username||'';
+   if(!userinfo&&u.hostname&&u.port=== '')return null;
+   try{const decoded=decodeBase64Text(decodeURIComponent(userinfo));const ix=decoded.indexOf(':');if(ix>0){method=decoded.slice(0,ix);password=decoded.slice(ix+1)}}catch(e){const ix=userinfo.indexOf(':');if(ix>0){method=userinfo.slice(0,ix);password=userinfo.slice(ix+1)}}
+  }
+  return {name,protocol:protocols[scheme],address,port,id,password,method,country:'',sni:u.searchParams.get('sni')||u.searchParams.get('peer')||'',type:u.searchParams.get('type')||u.searchParams.get('network')||'tcp',link:raw};
+ }catch(e){return null}
+}
+function parseJsonOutbounds(data){
+ const outbounds=Array.isArray(data)?data:(data.outbounds||data.config?.outbounds||[]);
+ const servers=[];
+ outbounds.forEach(o=>{
+  if(!o)return;
+  const proto=String(o.protocol||'').toLowerCase();
+  const map={vless:'VLESS',vmess:'VMess',trojan:'Trojan',shadowsocks:'Shadowsocks',socks:'SOCKS',hysteria:'Hysteria2',hysteria2:'Hysteria2'};
+  if(!map[proto])return;
+  const settings=o.settings||{};
+  const nodes=proto==='vless'||proto==='vmess'?(settings.vnext||[]):(settings.servers||[]);
+  nodes.forEach(node=>{
+   const user=(node.users||[])[0]||{};
+   const stream=o.streamSettings||{};
+   const tls=stream.tlsSettings||stream.realitySettings||{};
+   servers.push({
+    name:o.tag||node.address||map[proto],protocol:map[proto],address:node.address||node.server||'',port:Number(node.port||443),
+    id:user.id||'',password:user.password||node.password||'',method:node.method||'',
+    country:'',type:stream.network||'tcp',sni:tls.serverName||'',json:JSON.stringify(o)
+   });
+  });
+ });
+ return servers;
 }
 function parseImported(raw){
  const text=decodeSubText(raw);
- const links=text.split(/[\r\n]+/).map(x=>x.trim()).filter(x=>x.startsWith('vless://'));
- if(links.length)return links.map(parseVlessLine).filter(Boolean);
- let data;try{data=JSON.parse(text)}catch(e){throw new Error('Не удалось распознать VLESS-ссылку или JSON')}
- const outbounds=Array.isArray(data)?data:(data.outbounds||data.config?.outbounds||[]);
- const servers=outbounds.filter(o=>o&&String(o.protocol||'').toLowerCase()==='vless').flatMap(o=>{
-  const v=(o.settings?.vnext||[]);return v.flatMap(node=>(node.users||[]).map(user=>({
-   name:o.tag||node.address,protocol:'VLESS',address:node.address,port:Number(node.port||443),id:user.id||'',country:'',type:o.streamSettings?.network||'tcp',sni:o.streamSettings?.tlsSettings?.serverName||o.streamSettings?.realitySettings?.serverName||'',json:JSON.stringify(o)
-  })));
- });
- if(!servers.length)throw new Error('В JSON не найден outbound с protocol: vless');
+ const lines=text.split(/[\\r\\n]+/).map(x=>x.trim()).filter(Boolean);
+ const links=lines.map(parseUriLine).filter(Boolean);
+ if(links.length)return links;
+ let data;try{data=JSON.parse(text)}catch(e){throw new Error('Формат не распознан. Нужна ссылка VLESS/VMess/Trojan/SS/SOCKS/Hysteria2 или JSON-конфиг')}
+ const servers=parseJsonOutbounds(data);
+ if(!servers.length)throw new Error('В JSON не найдены поддерживаемые outbounds: VLESS, VMess, Trojan, Shadowsocks, SOCKS или Hysteria2');
  return servers;
 }
 const countryCache={};
@@ -281,7 +331,7 @@ function renderCountryList(){
   group.servers.forEach(({server,si,vi})=>{
    const row=document.createElement('button');row.type='button';row.className='country-server'+(selectedImported&&selectedImported.si===si&&selectedImported.vi===vi?' chosen':'');row.dataset.key=si+'-'+vi;
    const info=document.createElement('span');info.className='country-server-info';
-   const nm=document.createElement('strong');nm.textContent=server.name||server.address||'VLESS сервер';
+   const nm=document.createElement('strong');nm.textContent=server.name||server.address||((server.protocol||'')+' сервер');
    const meta=document.createElement('small');meta.textContent=(subscriptions[si].name||'Подписка')+' · '+(server.address||'адрес неизвестен')+':'+(server.port||443);
    info.append(nm,meta);
    const p=document.createElement('span');p.className='country-server-ping';p.textContent=server.pingMs?server.pingMs+' мс':'— мс';
@@ -312,8 +362,8 @@ function renderSubscriptions(){
   sub.servers.forEach((server,vi)=>{
    const row=document.createElement('div');row.className='imported-server'+(selectedImported&&selectedImported.si===si&&selectedImported.vi===vi?' chosen':'');row.dataset.key=si+'-'+vi;row.tabIndex=0;row.setAttribute('role','button');row.addEventListener('click',()=>selectImported(si,vi));
    const info=document.createElement('div');info.className='imported-info';
-   const nm=document.createElement('div');nm.className='imported-name';nm.textContent=countryFlag(server.country)+'  '+(server.name||server.address||'VLESS сервер');
-   const meta=document.createElement('div');meta.className='imported-meta';meta.textContent=(server.address||'Адрес неизвестен')+':'+(server.port||443)+' · VLESS'+(server.country?' · '+server.country:' · Страна определяется…');
+   const nm=document.createElement('div');nm.className='imported-name';nm.textContent=countryFlag(server.country)+'  '+(server.name||server.address||((server.protocol||'')+' сервер'));
+   const meta=document.createElement('div');meta.className='imported-meta';meta.textContent=(server.address||'Адрес неизвестен')+':'+(server.port||443)+' · '+(server.protocol||'Unknown')+(server.country?' · '+server.country:' · Страна определяется…');
    info.append(nm,meta);
    const ping=document.createElement('span');ping.className='imported-ping';ping.textContent='— мс';
    const test=document.createElement('button');test.className='tiny-action';test.textContent='Пинг';test.addEventListener('click',e=>{e.stopPropagation();notify('Для реального VLESS-пинга нужен серверный TCP-тест или VPN-клиент.')});
