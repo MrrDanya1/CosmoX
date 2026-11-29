@@ -37,8 +37,8 @@ function start(){
  .pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.018).pointRadius(0.32).pointResolution(16)
  .htmlElementsData([])
  .htmlLat('lat').htmlLng('lng').htmlAltitude(0.065)
- .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.dataset.lat=d.lat;el.dataset.lng=d.lng;el.dataset.serverId=d.id;el.setAttribute('role','button');el.setAttribute('aria-label','Выбрать сервер: '+d.name);el.style.pointerEvents='auto';el.style.cursor='pointer';el.addEventListener('click',e=>{e.stopPropagation();selectImported(d.si,d.vi);globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800)});const inner=document.createElement('span');inner.className='server-map-label-inner';inner.textContent=d.flag+' '+d.name;el.appendChild(inner);return el;})
- .onPointClick(p=>{selectImported(p.si,p.vi);globe.pointOfView({lat:p.lat,lng:p.lng,altitude:1.8},800)});
+ .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.dataset.lat=d.lat;el.dataset.lng=d.lng;el.dataset.serverId=d.id;el.setAttribute('role','button');el.setAttribute('aria-label','Выбрать сервер: '+d.name);el.style.pointerEvents='auto';el.style.cursor='pointer';el.addEventListener('click',e=>{e.stopPropagation();if(d.demo){notify('Демонстрационная страна — здесь пока нет реального сервера');globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800);return}selectImported(d.si,d.vi);globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800)});const inner=document.createElement('span');inner.className='server-map-label-inner';inner.textContent=d.flag+' '+d.name;el.appendChild(inner);return el;})
+ .onPointClick(p=>{if(p.demo){notify('Демонстрационная страна — здесь пока нет реального сервера');globe.pointOfView({lat:p.lat,lng:p.lng,altitude:1.8},800);return}selectImported(p.si,p.vi);globe.pointOfView({lat:p.lat,lng:p.lng,altitude:1.8},800)});
  globe.width(host.clientWidth).height(host.clientHeight);
  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
  .then(r=>{if(!r.ok)throw new Error('countries HTTP '+r.status);return r.json()})
@@ -307,6 +307,13 @@ function countryCode(country){
 
 function countryName(country){return String(country||'').replace(/\s*\([A-Z]{2}\)\s*$/,'')||'Неизвестная страна'}
 const countryPositions={NL:[52.13,5.29],IT:[41.87,12.56],KZ:[48.02,66.92],US:[39.5,-98.35],AT:[47.6,14.1],DE:[51.16,10.45],FR:[46.2,2.2],GB:[55.37,-3.43],PL:[51.9,19.1],FI:[64,26],SE:[60.1,18.6],NO:[60.47,8.47],ES:[40.46,-3.75],PT:[39.4,-8.2],CH:[46.8,8.2],BE:[50.5,4.47],CZ:[49.8,15.47],RO:[45.94,24.96],BG:[42.7,25.48],GR:[39.07,21.82],TR:[38.96,35.24],UA:[48.38,31.16],RU:[61.5,105.3],CA:[56.13,-106.3],BR:[-14.2,-51.9],JP:[36.2,138.25],SG:[1.35,103.8],HK:[22.3,114.2],IN:[20.59,78.96],AU:[-25.27,133.77],AE:[23.42,53.85],IL:[31.04,34.85],IS:[64.96,-19.02],IE:[53.14,-7.69],LU:[49.81,6.13]};
+const demoPlaces=[
+ {id:'demo-nl',name:'Нидерланды',flag:'🇳🇱',lat:52.13,lng:5.29},
+ {id:'demo-it',name:'Италия',flag:'🇮🇹',lat:41.87,lng:12.56},
+ {id:'demo-kz',name:'Казахстан',flag:'🇰🇿',lat:48.02,lng:66.92},
+ {id:'demo-us',name:'США',flag:'🇺🇸',lat:39.5,lng:-98.35},
+ {id:'demo-at',name:'Австрия',flag:'🇦🇹',lat:47.6,lng:14.1}
+];
 function updateGlobeServers(){
  if(!globe)return;
  const grouped=new Map();
@@ -316,12 +323,14 @@ function updateGlobeServers(){
   if(!grouped.has(code))grouped.set(code,{id:code,name:countryName(server.country),flag:countryFlag(server.country),lat:pos[0],lng:pos[1],si,vi,count:0});
   grouped.get(code).count++;
  }));
- const data=[...grouped.values()].map(x=>({...x,name:x.name+' · '+x.count}));
+ const real=[...grouped.values()].map(x=>({...x,name:x.name+' · '+x.count}));
+ const data=[...demoPlaces.map(x=>({...x,si:-1,vi:-1,demo:true})),...real];
  globe.pointsData(data).htmlElementsData(data);
 }
 function renderCountryList(){
  const host=document.getElementById('country-list');if(!host)return;
  const groups=new Map();
+ demoPlaces.forEach(p=>groups.set('demo-'+p.id,{country:p.name,servers:[{server:{name:p.name+' · демо',address:'Демонстрационный сервер',port:'—',pingMs:null},si:-1,vi:-1}],demo:true,position:p}));
  subscriptions.forEach((sub,si)=>sub.servers.forEach((server,vi)=>{
   const code=countryCode(server.country),key=code||'unknown';
   if(!groups.has(key))groups.set(key,{country:server.country||'Страна не определена',servers:[]});
@@ -348,7 +357,7 @@ function renderCountryList(){
    const meta=document.createElement('small');meta.textContent=(subscriptions[si].name||'Подписка')+' · '+(server.address||'адрес неизвестен')+':'+(server.port||443);
    info.append(nm,meta);
    const p=document.createElement('span');p.className='country-server-ping';p.textContent=server.pingMs?server.pingMs+' мс':'— мс';
-   row.append(info,p);row.addEventListener('click',()=>selectImported(si,vi));details.append(row);
+   row.append(info,p);row.addEventListener('click',()=>{if(si<0){notify('Демонстрационный сервер — подключение недоступно');return}selectImported(si,vi)});details.append(row);
   });
   head.addEventListener('click',()=>{
    selectedCountryKey=key;
