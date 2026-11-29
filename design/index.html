@@ -94,11 +94,11 @@
   <textarea id="sub-json" class="import-textarea" rows="5" placeholder='vless://… или JSON с outbounds'></textarea>
   <div class="import-actions"><button class="secondary-button" id="cancel-import">Отмена</button><button class="primary-button" id="save-import">Добавить</button></div>
  </div>
- <p class="note">Подписки хранятся локально в браузере. Обновление URL зависит от разрешения CORS на стороне провайдера.</p>
+ <p class="note">Подписки хранятся локально. Для URL, заблокированных CORS, подключи личный Cloudflare Worker (инструкция в репозитории) или вставь содержимое вручную.</p>
 </section>
 </main><div class="toast" id="toast"></div>
 <script src="https://unpkg.com/globe.gl@2.45.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-<script src="./app.js?v=32" defer></script>
+<script src="./app.js?v=33" defer></script>
 </body></html>
