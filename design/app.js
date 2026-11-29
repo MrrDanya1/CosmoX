@@ -1,5 +1,7 @@
 (function(){
 const toast=document.getElementById('toast');
+// Сразу показываем вращающийся резервный глобус; после загрузки WebGL он заменится полноценной 3D-Землёй.
+drawFallbackGlobe();
 // Set your deployed Cloudflare Worker URL here.
 let selected='nl',connected=false,globe=null,selectedImported=null;
 const places={nl:{name:'Нидерланды',flag:'🇳🇱',lat:52.13,lng:5.29},it:{name:'Италия',flag:'🇮🇹',lat:41.87,lng:12.56},kz:{name:'Казахстан',flag:'🇰🇿',lat:48.02,lng:66.92},us:{name:'США',flag:'🇺🇸',lat:39.5,lng:-98.35},at:{name:'Австрия',flag:'🇦🇹',lat:47.6,lng:14.1}};
@@ -32,7 +34,7 @@ function makeEarthTexture(features){
 function start(){
  if(typeof window.Globe!=='function'){notify('3D-глобус не загрузился. Проверь интернет и обнови страницу.');return}
  const host=document.getElementById('globe');
- // Keep the built-in SVG Earth underneath the WebGL canvas as a guaranteed fallback.
+ host.innerHTML='';
  globe=window.Globe()(host).backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#80cdb0').atmosphereAltitude(0.075)
  .pointsData([])
  .pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.018).pointRadius(0.32).pointResolution(16)
