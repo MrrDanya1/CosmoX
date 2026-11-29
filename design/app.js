@@ -206,6 +206,52 @@ async function refreshSubscription(index,button){
  }catch(e){notify('Не удалось обновить: '+e.message)}
  finally{button.disabled=false;button.textContent='↻ Обновить'}
 }
+
+const settingsButton=document.getElementById('settings-button');
+const plusButton=document.getElementById('plus-button');
+const settingsMenu=document.getElementById('settings-menu');
+const plusMenu=document.getElementById('plus-menu');
+const closeMenus=()=>{settingsMenu.hidden=true;plusMenu.hidden=true};
+settingsButton.addEventListener('click',()=>{const open=settingsMenu.hidden;closeMenus();settingsMenu.hidden=!open});
+plusButton.addEventListener('click',()=>{const open=plusMenu.hidden;closeMenus();plusMenu.hidden=!open});
+document.getElementById('autorotate-toggle').addEventListener('change',e=>{if(globe)globe.controls().autoRotate=e.target.checked});
+document.getElementById('about-button').addEventListener('click',()=>{closeMenus();notify('CosmoX · 3D VPN-клиент')});
+function openImport(mode){
+ closeMenus();importPanel.hidden=false;
+ const url=document.getElementById('sub-url'),raw=document.getElementById('sub-json');
+ if(mode==='url'){url.focus();url.scrollIntoView({behavior:'smooth',block:'center'});}
+ else{raw.focus();raw.scrollIntoView({behavior:'smooth',block:'center'});}
+}
+document.getElementById('url-import').addEventListener('click',()=>openImport('url'));
+document.getElementById('manual-import').addEventListener('click',()=>openImport('manual'));
+document.getElementById('clipboard-import').addEventListener('click',async()=>{
+ closeMenus();
+ try{
+  const clip=await navigator.clipboard.readText();
+  if(!clip.trim())throw new Error('Буфер обмена пуст');
+  document.getElementById('sub-json').value=clip;
+  openImport('manual');
+  notify('Данные вставлены из буфера');
+ }catch(e){openImport('manual');notify('Не удалось прочитать буфер. Вставь текст вручную.')}
+});
+document.getElementById('qr-import').addEventListener('click',()=>{closeMenus();document.getElementById('qr-file').click()});
+document.getElementById('qr-file').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  if(!('BarcodeDetector' in window))throw new Error('Сканирование QR не поддерживается этим браузером');
+  const detector=new BarcodeDetector({formats:['qr_code']});
+  const bitmap=await createImageBitmap(file);
+  const codes=await detector.detect(bitmap);bitmap.close();
+  if(!codes.length)throw new Error('QR-код не найден на изображении');
+  document.getElementById('sub-json').value=codes[0].rawValue;
+  openImport('manual');notify('QR-код распознан');
+ }catch(err){notify(err.message||'Не удалось прочитать QR-код')}
+ e.target.value='';
+});
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.top-actions')&&!e.target.closest('.action-menu'))closeMenus();
+});
+
 document.getElementById('open-import')?.addEventListener('click',()=>{importPanel.hidden=!importPanel.hidden});
 document.getElementById('cancel-import')?.addEventListener('click',()=>{importPanel.hidden=true});
 document.getElementById('save-import')?.addEventListener('click',async()=>{const b=document.getElementById('save-import');b.disabled=true;try{await importSubscription()}catch(e){notify(e.message)}finally{b.disabled=false}});
