@@ -1,7 +1,5 @@
 (function(){
 const toast=document.getElementById('toast');
-// Показываем автономный глобус сразу, не ожидая загрузки внешних библиотек.
-drawFallbackGlobe();
 // Set your deployed Cloudflare Worker URL here.
 let selected='nl',connected=false,globe=null,selectedImported=null;
 const places={nl:{name:'Нидерланды',flag:'🇳🇱',lat:52.13,lng:5.29},it:{name:'Италия',flag:'🇮🇹',lat:41.87,lng:12.56},kz:{name:'Казахстан',flag:'🇰🇿',lat:48.02,lng:66.92},us:{name:'США',flag:'🇺🇸',lat:39.5,lng:-98.35},at:{name:'Австрия',flag:'🇦🇹',lat:47.6,lng:14.1}};
