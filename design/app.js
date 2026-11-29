@@ -1,7 +1,7 @@
 (function(){
 const toast=document.getElementById('toast');
 let selected='nl',connected=false,globe=null,selectedImported=null;
-const places={nl:{name:'Нидерланды',lat:52.13,lng:5.29},it:{name:'Италия',lat:41.87,lng:12.56}};
+const places={nl:{name:'Нидерланды',flag:'🇳🇱',lat:52.13,lng:5.29},it:{name:'Италия',flag:'🇮🇹',lat:41.87,lng:12.56},kz:{name:'Казахстан',flag:'🇰🇿',lat:48.02,lng:66.92},us:{name:'США',flag:'🇺🇸',lat:39.5,lng:-98.35},at:{name:'Австрия',flag:'🇦🇹',lat:47.6,lng:14.1}};
 function notify(s){toast.textContent=s;toast.classList.add('show');clearTimeout(window._cosmoToast);window._cosmoToast=setTimeout(()=>toast.classList.remove('show'),2200)}
 function choose(id){selected=id;document.querySelectorAll('.server').forEach(e=>e.classList.toggle('selected',e.dataset.id===id));selectedImported=null;document.getElementById('connect').textContent=(connected?'✓ Подключено · ':'⚡ Подключить · ')+places[id].name;if(globe)globe.pointOfView({lat:30,lng:15,altitude:1.8},1000)}
 document.querySelectorAll('.server').forEach(e=>e.addEventListener('click',()=>choose(e.dataset.id)));
@@ -32,11 +32,11 @@ function start(){
  if(typeof window.Globe!=='function'){notify('3D-глобус не загрузился. Проверь интернет и обнови страницу.');return}
  const host=document.getElementById('globe');
  globe=window.Globe()(host).backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#80cdb0').atmosphereAltitude(0.075)
- .pointsData([{id:'nl',name:'Нидерланды',lat:places.nl.lat,lng:places.nl.lng},{id:'it',name:'Италия',lat:places.it.lat,lng:places.it.lng}])
+ .pointsData(Object.entries(places).map(([id,p])=>({id,name:p.name,lat:p.lat,lng:p.lng})))
  .pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.018).pointRadius(0.32).pointResolution(16)
- .htmlElementsData([{name:'Нидерланды',lat:places.nl.lat,lng:places.nl.lng},{name:'Италия',lat:places.it.lat,lng:places.it.lng}])
+ .htmlElementsData(Object.entries(places).map(([id,p])=>({id,name:p.name,flag:p.flag,lat:p.lat,lng:p.lng})))
  .htmlLat('lat').htmlLng('lng').htmlAltitude(0.065)
- .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.dataset.lat=d.lat;el.dataset.lng=d.lng;const inner=document.createElement('span');inner.className='server-map-label-inner';inner.textContent=(d.lat===places.nl.lat?'🇳🇱 ':'🇮🇹 ')+d.name;el.appendChild(inner);return el;})
+ .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.dataset.lat=d.lat;el.dataset.lng=d.lng;const inner=document.createElement('span');inner.className='server-map-label-inner';inner.textContent=d.flag+' '+d.name;el.appendChild(inner);return el;})
  .onPointClick(p=>choose(p.id));
  globe.width(host.clientWidth).height(host.clientHeight);
  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
