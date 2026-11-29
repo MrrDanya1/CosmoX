@@ -524,84 +524,9 @@ renderSubscriptions();
 detectCountries();
 if(subscriptions.length&&subscriptions[0].servers.length){selectImported(0,0)}else{updateSelectedCard('Выбери сервер','🌐','— мс','0 серверов','Добавь подписку или выбери сервер')}
 
-loadGlobeDependencies().then(start).catch(error=>{
- console.error('CosmoX globe initialization:',error);
- notify('Не удалось загрузить 3D-глобус. Проверь интернет.');
+
+// Планета — большая кнопка подключения, использует общую логику выбранного сервера.
+document.getElementById('globe-connect-button').addEventListener('click',()=>{
+ document.getElementById('connect').click();
 });
-
-function drawFallbackGlobe(){
- const host=document.getElementById('globe');
- if(!host)return;
- host.innerHTML='';
- const canvas=document.createElement('canvas');
- canvas.setAttribute('aria-label','Интерактивный глобус CosmoX');
- canvas.style.cssText='display:block;width:100%;height:100%;touch-action:pan-y;cursor:pointer';
- host.appendChild(canvas);
- const ctx=canvas.getContext('2d');
- let rotation=25,tilt=-8,dragging=false,lastX=0,lastY=0,startX=0,startY=0,moved=false,raf=0;
- const land=[
- [[-168,70],[-140,60],[-125,50],[-130,42],[-118,32],[-108,23],[-97,18],[-83,9],[-78,25],[-80,36],[-67,48],[-55,52],[-60,62],[-90,72],[-120,74]],
- [[-82,12],[-70,8],[-60,-5],[-50,-5],[-42,-22],[-52,-40],[-68,-55],[-76,-35]],
- [[-10,72],[25,70],[45,60],[65,55],[90,58],[115,50],[140,52],[160,60],[178,52],[160,40],[145,35],[130,20],[110,5],[95,8],[80,22],[65,25],[50,35],[35,30],[25,38],[10,36],[-5,42],[-15,55]],
- [[-17,35],[5,37],[32,30],[50,10],[42,-12],[30,-34],[15,-35],[0,-25],[-10,0]],
- [[112,-11],[130,-12],[150,-20],[153,-35],[135,-40],[115,-30]],
- [[-25,65],[-15,60],[-18,50],[-28,55]]
- ];
- const resize=()=>{const rect=host.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0)};
- const project=(lon,lat,cx,cy,r)=>{
-  const L=(lon+rotation)*Math.PI/180,B=lat*Math.PI/180,T=tilt*Math.PI/180;
-  const x=Math.cos(B)*Math.sin(L),y=Math.sin(B)*Math.cos(T)-Math.cos(B)*Math.cos(L)*Math.sin(T),z=Math.sin(B)*Math.sin(T)+Math.cos(B)*Math.cos(L)*Math.cos(T);
-  return {x:cx+r*x,y:cy-r*y,z};
- };
- function frame(){
-  const w=canvas.clientWidth,h=canvas.clientHeight,cx=w/2,cy=h/2,r=Math.min(w,h)*.445;
-  ctx.clearRect(0,0,w,h);
-  const glow=ctx.createRadialGradient(cx,cy,r*.7,cx,cy,r*1.35);glow.addColorStop(0,'#83ff4b22');glow.addColorStop(1,'#83ff4b00');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-  const sphere=ctx.createRadialGradient(cx-r*.35,cy-r*.4,r*.05,cx,cy,r*1.1);sphere.addColorStop(0,'#78cfc0');sphere.addColorStop(.65,'#398f82');sphere.addColorStop(1,'#123b37');
-  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=sphere;ctx.fill();ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
-  ctx.strokeStyle='rgba(190,255,219,.20)';ctx.lineWidth=.7;
-  for(let lat=-60;lat<=60;lat+=30){ctx.beginPath();let started=false;for(let lon=-180;lon<=180;lon+=3){const p=project(lon,lat,cx,cy,r);if(p.z>0){if(!started){ctx.moveTo(p.x,p.y);started=true}else ctx.lineTo(p.x,p.y)}else started=false}ctx.stroke()}
-  for(let lon=-150;lon<=180;lon+=30){ctx.beginPath();let started=false;for(let lat=-90;lat<=90;lat+=2){const p=project(lon,lat,cx,cy,r);if(p.z>0){if(!started){ctx.moveTo(p.x,p.y);started=true}else ctx.lineTo(p.x,p.y)}else started=false}ctx.stroke()}
-  land.forEach(poly=>{ctx.beginPath();let started=false;for(let i=0;i<poly.length;i++){const p=project(poly[i][0],poly[i][1],cx,cy,r);if(p.z>0){if(!started){ctx.moveTo(p.x,p.y);started=true}else ctx.lineTo(p.x,p.y)}else started=false}ctx.closePath();ctx.fillStyle='#c2d99a';ctx.fill();ctx.strokeStyle='#e3edbd';ctx.lineWidth=.8;ctx.stroke()});
-  ctx.restore();
-  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='#a5ff7caa';ctx.lineWidth=1.3;ctx.stroke();
-  if(!dragging)rotation+=.035;
-  raf=requestAnimationFrame(frame);
- }
- resize();window.addEventListener('resize',resize);
- canvas.addEventListener('pointerdown',e=>{dragging=true;moved=false;startX=lastX=e.clientX;startY=lastY=e.clientY;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'});
- canvas.addEventListener('pointermove',e=>{if(!dragging)return;if(Math.hypot(e.clientX-startX,e.clientY-startY)>8)moved=true;rotation+=(e.clientX-lastX)*.45;tilt=Math.max(-65,Math.min(65,tilt+(e.clientY-lastY)*.35));lastX=e.clientX;lastY=e.clientY});
- const release=()=>{if(!dragging)return;dragging=false;canvas.style.cursor='pointer';if(!moved)document.getElementById('connect')?.click()};
- canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
- cancelAnimationFrame(raf);frame();
-}
-
-// Draw the 2D rotating Earth immediately. A tap on the planet runs the same action as the Connect button.
-drawFallbackGlobe();
-
-function loadScript(url){
- return new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  script.src=url;script.async=true;
-  script.onload=()=>resolve();
-  script.onerror=()=>reject(new Error('Не загрузился '+url));
-  document.head.appendChild(script);
- });
-}
-async function loadWithFallback(urls,check){
- if(check())return;
- let lastError;
- for(const url of urls){
-  try{await loadScript(url);if(check())return}catch(error){lastError=error}
- }
- throw lastError||new Error('Библиотека недоступна');
-}
-async function loadGlobeDependencies(){
- await loadWithFallback([
-  'https://cdn.jsdelivr.net/npm/globe.gl@2.45.0/dist/globe.gl.min.js',
-  'https://unpkg.com/globe.gl@2.45.0'
- ],()=>typeof window.Globe==='function');
-}
-
-// Start the 3D Earth after the globe library has loaded.
-// 2D-глобус работает автономно, без внешних библиотек и WebGL.
+})();
