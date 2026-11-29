@@ -1,7 +1,6 @@
 (function(){
 const toast=document.getElementById('toast');
 // Set your deployed Cloudflare Worker URL here.
-const SUBSCRIPTION_PROXY_URL='';
 let selected='nl',connected=false,globe=null,selectedImported=null;
 const places={nl:{name:'Нидерланды',flag:'🇳🇱',lat:52.13,lng:5.29},it:{name:'Италия',flag:'🇮🇹',lat:41.87,lng:12.56},kz:{name:'Казахстан',flag:'🇰🇿',lat:48.02,lng:66.92},us:{name:'США',flag:'🇺🇸',lat:39.5,lng:-98.35},at:{name:'Австрия',flag:'🇦🇹',lat:47.6,lng:14.1}};
 function notify(s){toast.textContent=s;toast.classList.add('show');clearTimeout(window._cosmoToast);window._cosmoToast=setTimeout(()=>toast.classList.remove('show'),2200)}
@@ -376,13 +375,6 @@ function renderSubscriptions(){
  });
 }
 async function fetchSubscriptionText(url){
- if(SUBSCRIPTION_PROXY_URL){
-  const response=await fetch(SUBSCRIPTION_PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||'Ошибка прокси HTTP '+response.status);
-  if(typeof data.content!=='string')throw new Error('Прокси вернул некорректный ответ');
-  return data.content;
- }
  const response=await fetch(url,{cache:'no-store'});
  if(!response.ok)throw new Error('HTTP '+response.status);
  return response.text();
@@ -398,7 +390,7 @@ async function importSubscription(){
    sourceUrl=url;
    try{raw=await fetchSubscriptionText(url)}
    catch(e){
-    if(!pasted)throw new Error(SUBSCRIPTION_PROXY_URL?'Не удалось загрузить подписку через прокси: '+e.message:'Ссылка блокирует браузерный CORS. Для автоматической загрузки нужен личный прокси; пока вставь содержимое подписки вручную.');
+    if(!pasted)throw new Error('Браузер не разрешил загрузить эту ссылку (CORS). Вставь содержимое подписки вручную.');
    }
   }
  }
