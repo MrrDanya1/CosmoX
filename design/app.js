@@ -599,3 +599,9 @@ async function loadGlobeDependencies(){
   'https://unpkg.com/globe.gl@2.45.0'
  ],()=>typeof window.Globe==='function');
 }
+
+// Start the 3D Earth after the globe library has loaded.
+loadGlobeDependencies().then(start).catch(error=>{
+ console.error('CosmoX globe initialization:',error);
+ notify('Не удалось загрузить 3D-глобус: '+error.message);
+});
