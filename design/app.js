@@ -215,8 +215,39 @@ const plusMenu=document.getElementById('plus-menu');
 const closeMenus=()=>{settingsMenu.hidden=true;plusMenu.hidden=true};
 settingsButton.addEventListener('click',()=>{const open=settingsMenu.hidden;closeMenus();settingsMenu.hidden=!open});
 plusButton.addEventListener('click',()=>{const open=plusMenu.hidden;closeMenus();plusMenu.hidden=!open});
+document.getElementById('settings-close').addEventListener('click',()=>settingsMenu.hidden=true);
+document.querySelectorAll('.settings-tab').forEach(tab=>tab.addEventListener('click',()=>{
+ document.querySelectorAll('.settings-tab').forEach(x=>x.classList.toggle('active',x===tab));
+ document.querySelectorAll('.settings-content').forEach(x=>x.hidden=x.dataset.content!==tab.dataset.tab);
+}));
+const SETTINGS_KEY='cosmox.settings.v1';
+const defaultSettings={autoConnect:false,reconnect:true,rememberServer:true,dnsMode:'system',customDns:'',dnsLeak:true,tunnelMode:'vpn',defaultRoute:'proxy',privateRoute:'direct',routeRules:'',customRoute:'direct',pingUrl:'https://www.gstatic.com/generate_204',pingInterval:'30',errorNotifications:true,manualUpdates:true,subInterval:'0'};
+let savedSettings={};try{savedSettings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')}catch(e){}
+const settings={...defaultSettings,...savedSettings};
+function applySettings(){
+ document.querySelectorAll('[data-setting]').forEach(el=>{
+  const key=el.dataset.setting;if(!(key in settings))return;
+  if(el.type==='checkbox')el.checked=!!settings[key];else el.value=settings[key];
+ });
+ document.getElementById('custom-dns').hidden=settings.dnsMode!=='custom';
+}
+function saveSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}
+document.querySelectorAll('[data-setting]').forEach(el=>el.addEventListener('change',()=>{
+ settings[el.dataset.setting]=el.type==='checkbox'?el.checked:el.value;
+ saveSettings();
+ if(el.id==='dns-mode')document.getElementById('custom-dns').hidden=el.value!=='custom';
+ notify('Настройка сохранена');
+}));
 document.getElementById('autorotate-toggle').addEventListener('change',e=>{if(globe)globe.controls().autoRotate=e.target.checked});
+document.getElementById('flags-toggle').addEventListener('change',e=>{document.querySelectorAll('.server-map-label').forEach(el=>{const inner=el.querySelector('.server-map-label-inner');if(inner)inner.style.display=e.target.checked?'':'none'})});
 document.getElementById('about-button').addEventListener('click',()=>{closeMenus();notify('CosmoX · 3D VPN-клиент')});
+document.getElementById('reset-settings').addEventListener('click',()=>{
+ Object.assign(settings,defaultSettings);saveSettings();applySettings();
+ document.getElementById('autorotate-toggle').checked=true;if(globe)globe.controls().autoRotate=true;
+ document.getElementById('flags-toggle').checked=true;
+ notify('Настройки сброшены');
+});
+applySettings();
 function openImport(mode){
  closeMenus();importPanel.hidden=false;
  const url=document.getElementById('sub-url'),raw=document.getElementById('sub-json');
@@ -250,7 +281,7 @@ document.getElementById('qr-file').addEventListener('change',async e=>{
  e.target.value='';
 });
 document.addEventListener('click',e=>{
- if(!e.target.closest('.top-actions')&&!e.target.closest('.action-menu'))closeMenus();
+ if(!e.target.closest('.top-actions')&&!e.target.closest('.action-menu')&&!e.target.closest('.settings-panel'))closeMenus();
 });
 
 document.getElementById('open-import')?.addEventListener('click',()=>{importPanel.hidden=!importPanel.hidden});
