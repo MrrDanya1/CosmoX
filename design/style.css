@@ -118,3 +118,6 @@ header,.eyebrow,.heading,.sub,.status,.globe-help{display:none!important}
 .country-server-info strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .country-server-info small{font-size:9px;color:#91a08f;overflow-wrap:anywhere}
 .country-server-ping{font-size:10px;color:var(--green);white-space:nowrap}
+
+/* Текущий выбранный сервер над кнопкой подключения */
+.active-server{display:grid;gap:5px;margin:14px 2px 0;padding:11px 13px;border:1px solid #304532;border-radius:12px;background:linear-gradient(110deg,#142017,#0d1510)}.active-server-caption{font-size:9px;font-weight:850;letter-spacing:1px;color:#8da18b}.active-server strong{font-size:13px;font-weight:850;color:#c5f49e;overflow-wrap:anywhere}.connect{margin-top:8px}
