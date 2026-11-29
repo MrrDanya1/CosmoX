@@ -36,7 +36,7 @@ function start(){
  .pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.018).pointRadius(0.32).pointResolution(16)
  .htmlElementsData([{name:'Нидерланды',lat:places.nl.lat,lng:places.nl.lng},{name:'Италия',lat:places.it.lat,lng:places.it.lng}])
  .htmlLat('lat').htmlLng('lng').htmlAltitude(0.065)
- .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.textContent=d.name;return el;})
+ .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.textContent=d.name;el.dataset.lat=d.lat;el.dataset.lng=d.lng;return el;})
  .onPointClick(p=>choose(p.id));
  globe.width(host.clientWidth).height(host.clientHeight);
  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
@@ -51,8 +51,25 @@ function start(){
    .pathColor(()=> '#526b3e').pathStroke(0.48).pathResolution(2).pathTransitionDuration(0);
   notify('Земля загружена');
  }).catch(error=>{console.error(error);notify('Ошибка карты: '+error.message)});
- const controls=globe.controls();controls.autoRotate=true;controls.autoRotateSpeed=0.24;controls.enableDamping=true;controls.dampingFactor=0.08;controls.enableZoom=true;controls.minDistance=245;controls.maxDistance=450;controls.zoomSpeed=1.15;
+ const controls=globe.controls();controls.autoRotate=true;controls.autoRotateSpeed=0.24;controls.enableDamping=true;controls.dampingFactor=0.08;controls.enableZoom=false;
  globe.pointOfView({lat:30,lng:15,altitude:1.8});
+ // Keep labels sized by their distance from the center of the visible globe.
+ const updateLabelScale=()=>{
+  if(!globe)return;
+  const w=host.clientWidth,h=host.clientHeight,radius=Math.min(w,h)*0.5;
+  host.querySelectorAll('.server-map-label').forEach(el=>{
+   const pos=globe.getScreenCoords(Number(el.dataset.lat),Number(el.dataset.lng),0.065);
+   if(!pos||!Number.isFinite(pos.x)||!Number.isFinite(pos.y)){el.style.opacity='0';return}
+   const distance=Math.hypot(pos.x-w/2,pos.y-h/2)/radius;
+   const visible=Math.max(0,Math.min(1,(0.9-distance)/0.22));
+   const scale=1.35-0.8*Math.min(1,distance/0.9);
+   el.style.setProperty('--label-scale',scale.toFixed(3));
+   el.style.opacity=visible.toFixed(3);
+   el.style.visibility=visible>0.02?'visible':'hidden';
+  });
+  window.requestAnimationFrame(updateLabelScale);
+ };
+ window.requestAnimationFrame(updateLabelScale);
 }
 document.getElementById('connect').addEventListener('click',()=>{connected=!connected;const s=document.getElementById('status');s.classList.toggle('connected',connected);s.querySelector('span').textContent=connected?'Демо: подключено':'VPN не подключён';choose(selected);notify(connected?'Демо-подключение включено':'Демо-подключение отключено')});
 window.addEventListener('resize',()=>{if(globe){const h=document.getElementById('globe');globe.width(h.clientWidth).height(h.clientHeight)}});
