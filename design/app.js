@@ -1,7 +1,5 @@
 (function(){
 const toast=document.getElementById('toast');
-// Сразу показываем вращающийся резервный глобус; после загрузки WebGL он заменится полноценной 3D-Землёй.
-drawFallbackGlobe();
 // Set your deployed Cloudflare Worker URL here.
 let selected='nl',connected=false,globe=null,selectedImported=null;
 const places={nl:{name:'Нидерланды',flag:'🇳🇱',lat:52.13,lng:5.29},it:{name:'Италия',flag:'🇮🇹',lat:41.87,lng:12.56},kz:{name:'Казахстан',flag:'🇰🇿',lat:48.02,lng:66.92},us:{name:'США',flag:'🇺🇸',lat:39.5,lng:-98.35},at:{name:'Австрия',flag:'🇦🇹',lat:47.6,lng:14.1}};
@@ -43,18 +41,10 @@ function start(){
  .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.dataset.lat=d.lat;el.dataset.lng=d.lng;el.dataset.serverId=d.id;el.setAttribute('role','button');el.setAttribute('aria-label','Выбрать сервер: '+d.name);el.style.pointerEvents='auto';el.style.cursor='pointer';el.addEventListener('click',e=>{e.stopPropagation();if(d.demo){updateSelectedCard(d.name,d.flag,'— мс','1 сервер','Демонстрационный сервер');globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800);notify('Выбрана страна: '+d.name+' · добавь подписку для подключения');return}selectImported(d.si,d.vi);globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800)});const inner=document.createElement('span');inner.className='server-map-label-inner';inner.textContent=d.flag+' '+d.name;el.appendChild(inner);return el;})
  .onPointClick(p=>{if(p.demo){updateSelectedCard(p.name,p.flag,'— мс','1 сервер','Демонстрационный сервер');globe.pointOfView({lat:p.lat,lng:p.lng,altitude:1.8},800);notify('Выбрана страна: '+p.name+' · добавь подписку для подключения');return}selectImported(p.si,p.vi);globe.pointOfView({lat:p.lat,lng:p.lng,altitude:1.8},800)});
  globe.width(host.clientWidth).height(host.clientHeight);
- fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
- .then(r=>{if(!r.ok)throw new Error('countries HTTP '+r.status);return r.json()})
- .then(world=>{
-  const topo=window.topojson;if(!topo)throw new Error('topojson library unavailable');
-  const countries=topo.feature(world,world.objects.countries).features;
-  globe.globeImageUrl(makeEarthTexture(countries));
-  const borders=topo.mesh(world,world.objects.countries,(a,b)=>a!==b);
-  globe.pathsData(borders.coordinates.map(coordinates=>({coordinates})))
-   .pathPoints(d=>d.coordinates).pathPointLat(p=>p[1]).pathPointLng(p=>p[0])
-   .pathColor(()=> '#526b3e').pathStroke(0.48).pathResolution(2).pathTransitionDuration(0);
-  notify('Земля загружена');
- }).catch(error=>{console.error('CosmoX earth texture:',error);drawFallbackGlobe();notify('Не удалось загрузить текстуру Земли — включён автономный глобус')});
+ // Возвращаем прежнюю рабочую текстуру Blue Marble от three-globe.
+ globe.globeImageUrl('https://unpkg.com/three-globe@2.41.12/example/img/earth-blue-marble.jpg')
+  .bumpImageUrl('https://unpkg.com/three-globe@2.41.12/example/img/earth-topology.png')
+  .showGraticules(true);
  const controls=globe.controls();controls.autoRotate=true;controls.autoRotateSpeed=0.24;controls.enableDamping=true;controls.dampingFactor=0.08;controls.enableZoom=false;
  globe.pointOfView({lat:48,lng:48,altitude:1.8});
  updateGlobeServers();
@@ -536,8 +526,7 @@ if(subscriptions.length&&subscriptions[0].servers.length){selectImported(0,0)}el
 
 loadGlobeDependencies().then(start).catch(error=>{
  console.error('CosmoX globe initialization:',error);
- drawFallbackGlobe();
- notify('Запущен автономный режим глобуса');
+ notify('Не удалось загрузить 3D-глобус. Проверь интернет.');
 });
 
 function drawFallbackGlobe(){
@@ -609,12 +598,4 @@ async function loadGlobeDependencies(){
   'https://cdn.jsdelivr.net/npm/globe.gl@2.45.0/dist/globe.gl.min.js',
   'https://unpkg.com/globe.gl@2.45.0'
  ],()=>typeof window.Globe==='function');
- await loadWithFallback([
-  'https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js'
- ],()=>!!(window.d3&&window.d3.geoEquirectangular));
- await loadWithFallback([
-  'https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js',
-  'https://unpkg.com/topojson-client@3'
- ],()=>!!window.topojson);
 }
