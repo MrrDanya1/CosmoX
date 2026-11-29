@@ -351,7 +351,7 @@ function renderCountryList(){
   groups.get(key).servers.push({server,si,vi});
  }));
  const list=[...groups.entries()].sort((a,b)=>countryName(a[1].country).localeCompare(countryName(b[1].country),'ru'));
- document.getElementById('country-count').textContent=list.filter(([key])=>key!=='unknown').length+' СТРАН';
+ const countEl=document.getElementById('country-count');if(countEl)countEl.textContent=list.filter(([key])=>key!=='unknown').length+' СТРАН';
  if(!list.length){host.innerHTML='<div class="empty-subs">Сначала добавь подписку с серверами.</div>';return}
  host.innerHTML='';
  list.forEach(([key,group])=>{
