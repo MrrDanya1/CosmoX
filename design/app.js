@@ -354,7 +354,7 @@ function renderCountryList(){
    const row=document.createElement('button');row.type='button';row.className='country-server'+(selectedImported&&selectedImported.si===si&&selectedImported.vi===vi?' chosen':'');row.dataset.key=si+'-'+vi;
    const info=document.createElement('span');info.className='country-server-info';
    const nm=document.createElement('strong');nm.textContent=server.name||server.address||((server.protocol||'')+' сервер');
-   const meta=document.createElement('small');meta.textContent=(subscriptions[si].name||'Подписка')+' · '+(server.address||'адрес неизвестен')+':'+(server.port||443);
+   const meta=document.createElement('small');meta.textContent=si<0?'Демонстрационный пример · сервер не подключается':(subscriptions[si]?.name||'Подписка')+' · '+(server.address||'адрес неизвестен')+':'+(server.port||443);
    info.append(nm,meta);
    const p=document.createElement('span');p.className='country-server-ping';p.textContent=server.pingMs?server.pingMs+' мс':'— мс';
    row.append(info,p);row.addEventListener('click',()=>{if(si<0){notify('Демонстрационный сервер — подключение недоступно');return}selectImported(si,vi)});details.append(row);
