@@ -216,3 +216,10 @@ body{background:radial-gradient(ellipse at 50% 32%,#173522 0%,#09140d 48%,#05080
 .planet-selected-flag{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);padding:4px 7px;border:1px solid #b7ff7c99;border-radius:9px;background:#07130edb;box-shadow:0 0 14px #9cff5570;font-size:23px;line-height:1.15;pointer-events:none}
 .planet-selected-flag[hidden]{display:none}
 @media(max-width:370px){.globe-orbit,.globe-orbit.two{width:320px;height:118px}}
+
+
+/* Более полная карта без сильной обрезки северной и южной частей */
+.globe{background-size:100% 100%,100% 100%,200% 110%!important}
+.planet-selected-flag{top:calc(50% - 13px);z-index:7}
+.planet-selected-dot{position:absolute;z-index:7;left:50%;top:calc(50% + 22px);width:10px;height:10px;transform:translate(-50%,-50%);border:2px solid #f4ffe9;border-radius:50%;background:#a4ff45;box-shadow:0 0 0 4px #a4ff4533,0 0 13px #a4ff45;pointer-events:none}
+.planet-selected-dot[hidden]{display:none}
