@@ -177,3 +177,22 @@ body{background:radial-gradient(ellipse at 50% 32%,#173522 0%,#09140d 48%,#05080
 .globe-caption{display:block;position:absolute;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#789078;font-size:9px;letter-spacing:1.5px;z-index:2;pointer-events:none}
 .globe-halo{width:310px;height:310px;background:#8dff3510;filter:blur(35px)}
 @media(max-width:370px){.globe-wrap{height:320px!important;min-height:320px}#globe{width:270px!important;height:270px!important}.globe-orbit{width:320px;height:110px}.globe-orbit.two{width:305px;height:90px}}
+
+
+/* Восстановлена прежняя стилизованная планета из earth-cartoon.svg */
+.globe{
+ background-image:
+  linear-gradient(105deg,transparent 38%,#02080555 100%),
+  radial-gradient(ellipse at 38% 30%,transparent 20%,#01060466 100%),
+  url('./earth-cartoon.svg');
+ background-size:100% 100%,100% 100%,200% 100%;
+ background-position:center,center,0% 50%;
+ background-repeat:no-repeat;
+ animation:cosmox-cartoon-earth-spin 38s linear infinite;
+}
+.globe:before{content:none!important}
+.globe:after{background:radial-gradient(ellipse at 32% 24%,#ffffff22 0%,transparent 35%),linear-gradient(105deg,transparent 42%,#020805a0 100%),radial-gradient(ellipse at 42% 38%,transparent 42%,#01060488 100%)}
+@keyframes cosmox-cartoon-earth-spin{
+ from{background-position:center,center,0% 50%}
+ to{background-position:center,center,100% 50%}
+}
