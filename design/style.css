@@ -232,3 +232,5 @@ body{background:radial-gradient(ellipse at 50% 32%,#173522 0%,#09140d 48%,#05080
 .connect{display:none!important}
 .selected-server-card{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100vw - 32px),528px);margin:0;z-index:20}
 .app{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+
+.demo-list-heading{padding:10px 4px 4px;color:#9eb69a;font-size:10px;font-weight:900;letter-spacing:1.4px}.demo-server-row{padding:13px 10px}.demo-server-row .country-server-info strong{font-size:13px}.demo-server-row .country-server-ping{font-weight:900;letter-spacing:.6px}
