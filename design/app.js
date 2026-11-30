@@ -38,7 +38,7 @@ function start(){
  .pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.018).pointRadius(0.32).pointResolution(16)
  .htmlElementsData([])
  .htmlLat('lat').htmlLng('lng').htmlAltitude(0.065)
- .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.dataset.lat=d.lat;el.dataset.lng=d.lng;el.dataset.serverId=d.id;el.setAttribute('role','button');el.setAttribute('aria-label','Выбрать сервер: '+d.name);el.style.pointerEvents='auto';el.style.cursor='pointer';el.addEventListener('click',e=>{e.stopPropagation();if(d.demo){updateSelectedCard(d.name,d.flag,'— мс','1 сервер','Демонстрационный сервер');globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800);notify('Выбрана страна: '+d.name+' · добавь подписку для подключения');return}selectImported(d.si,d.vi);globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800)});const inner=document.createElement('span');inner.className='server-map-label-inner';inner.textContent=d.flag+' '+d.name;el.appendChild(inner);return el;})
+ .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.dataset.lat=d.lat;el.dataset.lng=d.lng;el.dataset.serverId=d.id;el.setAttribute('role','button');el.setAttribute('aria-label','Выбрать сервер: '+d.name);el.style.pointerEvents='auto';el.style.cursor='pointer';el.addEventListener('click',e=>{e.stopPropagation();if(d.demo){updateSelectedCard(d.name,d.flag,'— мс','1 сервер','Демонстрационный сервер');globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800);notify('Выбрана страна: '+d.name+' · добавь подписку для подключения');return}selectImported(d.si,d.vi);globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800)});const inner=document.createElement('span');inner.className='server-map-label-inner';inner.textContent=d.flag||'🌐';inner.setAttribute('aria-label',d.name);el.appendChild(inner);return el;})
  .onPointClick(p=>{if(p.demo){updateSelectedCard(p.name,p.flag,'— мс','1 сервер','Демонстрационный сервер');globe.pointOfView({lat:p.lat,lng:p.lng,altitude:1.8},800);notify('Выбрана страна: '+p.name+' · добавь подписку для подключения');return}selectImported(p.si,p.vi);globe.pointOfView({lat:p.lat,lng:p.lng,altitude:1.8},800)});
  globe.width(host.clientWidth).height(host.clientHeight);
  // Возвращаем прежнюю рабочую текстуру Blue Marble от three-globe.
@@ -90,7 +90,9 @@ document.getElementById('connect').addEventListener('click',()=>{
  updateSelectedCard(countryName(candidate.server.country||''),countryFlag(candidate.server.country||''),candidate.server.pingMs?candidate.server.pingMs+' мс':'— мс','1 сервер',candidate.server.name||candidate.server.address||'Выбранный сервер');
  renderCountryList();
  const item=candidate.server;
- notify('Выбран сервер '+(item.name||item.address)+'. Реальное VPN-подключение будет в Android-приложении.');
+ const code=countryCode(item.country).toUpperCase(),position=countryPositions[code];
+ if(globe&&position){const controls=globe.controls();controls.autoRotate=false;globe.pointOfView({lat:position[0],lng:position[1],altitude:1.8},1400);}
+ notify('Сервер выбран: '+(item.name||item.address)+'. Глобус остановлен на стране сервера. Реальное VPN-подключение будет в Android-приложении.');
 });
 window.addEventListener('resize',()=>{if(globe){const h=document.getElementById('globe');globe.width(h.clientWidth).height(h.clientHeight)}});
 
