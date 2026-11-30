@@ -206,3 +206,13 @@ body{background:radial-gradient(ellipse at 50% 32%,#173522 0%,#09140d 48%,#05080
 .globe-wrap.demo-connected .globe{box-shadow:inset -30px -12px 50px #000b,inset 15px 8px 35px #8cff3540,0 0 0 7px #1e3a22,0 0 0 9px #a4ff45,0 0 24px #a4ff45aa,0 0 58px #83ff3580}
 .globe-wrap.demo-connected #globe{filter:drop-shadow(0 0 12px #9cff5570)}
 @media(max-width:370px){.globe-orbit,.globe-orbit.two{width:320px;height:126px}}
+
+
+/* Аккуратное кольцо Сатурна: ровная эллиптическая лента */
+.globe-orbit,.globe-orbit.two{width:360px;height:132px;border:7px solid rgba(151,211,104,.58);border-radius:50%;transform:rotate(-18deg);background:transparent;box-shadow:0 0 5px #a4ff4540,inset 0 0 4px #a4ff4530;filter:none;opacity:.92}
+.globe-orbit{z-index:1;clip-path:inset(0 0 50% 0)}
+.globe-orbit.two{z-index:4;clip-path:inset(50% 0 0 0);opacity:.98}
+.globe-wrap.demo-connected .globe-orbit,.globe-wrap.demo-connected .globe-orbit.two{border-color:#c8ff8a;box-shadow:0 0 7px #a4ff45aa,0 0 17px #8cff5580,inset 0 0 5px #eaffb8aa;filter:drop-shadow(0 0 5px #9cff55);opacity:1}
+.planet-selected-flag{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);padding:4px 7px;border:1px solid #b7ff7c99;border-radius:9px;background:#07130edb;box-shadow:0 0 14px #9cff5570;font-size:23px;line-height:1.15;pointer-events:none}
+.planet-selected-flag[hidden]{display:none}
+@media(max-width:370px){.globe-orbit,.globe-orbit.two{width:320px;height:118px}}
