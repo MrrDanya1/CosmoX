@@ -198,8 +198,11 @@ body{background:radial-gradient(ellipse at 50% 32%,#173522 0%,#09140d 48%,#05080
 }
 
 
-/* Более яркое орбитальное кольцо при активном демо-подключении */
-.globe-wrap.demo-connected .globe-orbit{border-color:#b7ff68dd;opacity:1;box-shadow:0 0 8px #a5ff48aa,0 0 22px #8cff55a0,0 0 42px #8cff554d;filter:drop-shadow(0 0 7px #9cff55)}
-.globe-wrap.demo-connected .globe-orbit.two{border-color:#d0ff9a;opacity:.9;box-shadow:0 0 10px #a5ff48aa,0 0 28px #8cff5580}
+/* Кольцо планеты в стиле Сатурна: задняя часть за глобусом, передняя — поверх него */
+.globe-orbit{width:360px;height:142px;border:0;border-radius:50%;transform:rotate(-18deg);z-index:1;opacity:.92;background:radial-gradient(ellipse at center,transparent 55%,#a7d77b18 56%,#d7f4a8a0 58%,#8dbd6388 60%,#d8f4ad33 63%,transparent 66%);box-shadow:none}
+.globe-orbit.two{width:360px;height:142px;border:0;border-radius:50%;transform:rotate(-18deg);z-index:4;opacity:.92;clip-path:inset(51% 0 0 0);background:radial-gradient(ellipse at center,transparent 55%,#a7d77b18 56%,#d7f4a8a0 58%,#8dbd6388 60%,#d8f4ad33 63%,transparent 66%);box-shadow:none}
+.globe-wrap.demo-connected .globe-orbit{opacity:1;filter:drop-shadow(0 0 5px #a4ff45) drop-shadow(0 0 11px #8cff55);background:radial-gradient(ellipse at center,transparent 54%,#baff6b55 55%,#efffd0 57%,#a5ff45 59%,#eaffb8 61%,#9cff4566 64%,transparent 68%)}
+.globe-wrap.demo-connected .globe-orbit.two{opacity:1;filter:drop-shadow(0 0 7px #a4ff45) drop-shadow(0 0 15px #8cff55)}
 .globe-wrap.demo-connected .globe{box-shadow:inset -30px -12px 50px #000b,inset 15px 8px 35px #8cff3540,0 0 0 7px #1e3a22,0 0 0 9px #a4ff45,0 0 24px #a4ff45aa,0 0 58px #83ff3580}
 .globe-wrap.demo-connected #globe{filter:drop-shadow(0 0 12px #9cff5570)}
+@media(max-width:370px){.globe-orbit,.globe-orbit.two{width:320px;height:126px}}
