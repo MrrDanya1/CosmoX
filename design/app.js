@@ -93,7 +93,7 @@ document.getElementById('connect').addEventListener('click',()=>{
  updateSelectedCard(countryName(candidate.server.country||''),countryFlag(candidate.server.country||''),candidate.server.pingMs?candidate.server.pingMs+' мс':'— мс','1 сервер',candidate.server.name||candidate.server.address||'Выбранный сервер');
  renderCountryList();
  const item=candidate.server;
- const code=countryCode(item.country).toUpperCase(),position=countryPositions[code];
+ const position=getServerPosition(item);
  if(globe&&position){const controls=globe.controls();controls.autoRotate=false;globe.pointOfView({lat:position[0],lng:position[1],altitude:1.8},1400);}
  notify('Сервер выбран: '+(item.name||item.address)+'. Глобус остановлен на стране сервера. Реальное VPN-подключение будет в Android-приложении.');
 });
@@ -313,13 +313,15 @@ function countryFlag(country){
  return String.fromCodePoint(...[...code.toUpperCase()].map(c=>127397+c.charCodeAt(0)));
 }
 function updateSelectedCard(name,flag,ping,count,caption){document.getElementById('active-server-name').textContent=name;document.getElementById('selected-server-flag').textContent=flag;document.getElementById('selected-server-ping').textContent=ping||'— мс';document.getElementById('selected-server-count').textContent=count||'1 сервер';document.getElementById('selected-server-caption').textContent=caption||'Выбранный сервер'}
-function selectImported(si,vi){selectedDemo=null;if(demoConnected)setDemoConnected(false);selectedImported={si,vi};const server=subscriptions[si].servers[vi];const country=server.country||'Страна не определена';updateSelectedCard(countryName(country),countryFlag(country),server.pingMs?server.pingMs+' мс':'— мс','1 сервер',server.name||server.address||'Выбранный сервер');document.querySelectorAll('.country-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));document.querySelectorAll('.imported-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));document.getElementById('connect').textContent='⚡ Подключиться';notify('Выбран сервер: '+(server.name||server.address)+' · '+country)}
+function selectImported(si,vi){selectedDemo=null;if(demoConnected)setDemoConnected(false);selectedImported={si,vi};const server=subscriptions[si].servers[vi];const country=server.country||'Страна не определена';updateSelectedCard(countryName(country),countryFlag(country),server.pingMs?server.pingMs+' мс':'— мс','1 сервер',server.name||server.address||'Выбранный сервер');document.querySelectorAll('.country-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));document.querySelectorAll('.imported-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));document.getElementById('connect').textContent='⚡ Подключиться';const position=getServerPosition(server);if(globe&&position){const controls=globe.controls();controls.autoRotate=false;globe.pointOfView({lat:position[0],lng:position[1],altitude:1.8},1400)}notify('Выбран сервер: '+(server.name||server.address)+' · '+country)}
 function countryCode(country){
  const m=String(country||'').match(/\(([A-Z]{2})\)/);return m?m[1].toLowerCase():'';
 }
 
 function countryName(country){return String(country||'').replace(/\s*\([A-Z]{2}\)\s*$/,'')||'Неизвестная страна'}
 const countryPositions={NL:[52.13,5.29],IT:[41.87,12.56],KZ:[48.02,66.92],US:[39.5,-98.35],AT:[47.6,14.1],DE:[51.16,10.45],FR:[46.2,2.2],GB:[55.37,-3.43],PL:[51.9,19.1],FI:[64,26],SE:[60.1,18.6],NO:[60.47,8.47],ES:[40.46,-3.75],PT:[39.4,-8.2],CH:[46.8,8.2],BE:[50.5,4.47],CZ:[49.8,15.47],RO:[45.94,24.96],BG:[42.7,25.48],GR:[39.07,21.82],TR:[38.96,35.24],UA:[48.38,31.16],RU:[61.5,105.3],CA:[56.13,-106.3],BR:[-14.2,-51.9],JP:[36.2,138.25],SG:[1.35,103.8],HK:[22.3,114.2],IN:[20.59,78.96],AU:[-25.27,133.77],AE:[23.42,53.85],IL:[31.04,34.85],IS:[64.96,-19.02],IE:[53.14,-7.69],LU:[49.81,6.13]};
+function getCountryPosition(country){const raw=String(country||'').trim();const code=countryCode(raw).toUpperCase();if(code&&countryPositions[code])return countryPositions[code];const normalized=countryName(raw).toLowerCase();for(const [key,aliases] of Object.entries(COUNTRY_ALIASES)){if(aliases.some(alias=>normalized===alias.toLowerCase()||normalized.includes(alias.toLowerCase())))return countryPositions[key.toUpperCase()]||null;}return null}
+function getServerPosition(server){return getCountryPosition(server?.country)||getCountryPosition(inferCountryFromName(server||{}))}
 const demoPlaces=[
  {id:'demo-nl',name:'Нидерланды',flag:'🇳🇱',lat:52.13,lng:5.29},
  {id:'demo-at',name:'Австрия',flag:'🇦🇹',lat:47.6,lng:14.1},
