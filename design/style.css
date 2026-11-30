@@ -196,3 +196,10 @@ body{background:radial-gradient(ellipse at 50% 32%,#173522 0%,#09140d 48%,#05080
  from{background-position:center,center,0% 50%}
  to{background-position:center,center,100% 50%}
 }
+
+
+/* Более яркое орбитальное кольцо при активном демо-подключении */
+.globe-wrap.demo-connected .globe-orbit{border-color:#b7ff68dd;opacity:1;box-shadow:0 0 8px #a5ff48aa,0 0 22px #8cff55a0,0 0 42px #8cff554d;filter:drop-shadow(0 0 7px #9cff55)}
+.globe-wrap.demo-connected .globe-orbit.two{border-color:#d0ff9a;opacity:.9;box-shadow:0 0 10px #a5ff48aa,0 0 28px #8cff5580}
+.globe-wrap.demo-connected .globe{box-shadow:inset -30px -12px 50px #000b,inset 15px 8px 35px #8cff3540,0 0 0 7px #1e3a22,0 0 0 9px #a4ff45,0 0 24px #a4ff45aa,0 0 58px #83ff3580}
+.globe-wrap.demo-connected #globe{filter:drop-shadow(0 0 12px #9cff5570)}
