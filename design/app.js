@@ -72,7 +72,7 @@ function start(){
 }
 document.getElementById('servers-select').addEventListener('click',()=>{const list=document.getElementById('country-list');list.hidden=!list.hidden;if(!list.hidden)list.scrollIntoView({behavior:'smooth',block:'center'});});
 document.getElementById('connect').addEventListener('click',()=>{
- if(selectedDemo){if(demoConnected){setDemoConnected(false);notify('Демо-режим отключён');return}setDemoConnected(true);focusPlanet(selectedDemo.lat,selectedDemo.lng,selectedDemo.flag)notify('Демо включено. Это визуальная проверка — VPN-трафик не перенаправляется.');return}
+ if(selectedDemo){if(demoConnected){setDemoConnected(false);notify('Демо-режим отключён');return}setDemoConnected(true);focusPlanet(selectedDemo.lat,selectedDemo.lng,selectedDemo.flag);notify('Демо включено. Это визуальная проверка — VPN-трафик не перенаправляется.');return}
  let candidate=null;
  if(selectedImported){
   candidate={si:selectedImported.si,vi:selectedImported.vi,server:subscriptions[selectedImported.si]?.servers[selectedImported.vi]};
@@ -86,7 +86,7 @@ document.getElementById('connect').addEventListener('click',()=>{
   candidate=pool.sort((a,b)=>(Number(a.server.pingMs)||Infinity)-(Number(b.server.pingMs)||Infinity))[0]||null;
  }
  if(!candidate){
-  const pool=subscriptions.flatMap((sub,si)=>sub.servers.map((server,vi)=>({server,si,vi}))).filter(x=>x.server.country);
+  const pool=subscriptions.flatMap((sub,si)=>sub.servers.map((server,vi)=>({server,si,vi}))).filter(x=>x.server.country||inferCountryFromName(x.server));
   candidate=pool.sort((a,b)=>(Number(a.server.pingMs)||Infinity)-(Number(b.server.pingMs)||Infinity))[0]||null;
  }
  if(!candidate){notify('Сначала добавь подписку с определённой страной');return}
