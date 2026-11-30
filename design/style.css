@@ -223,3 +223,7 @@ body{background:radial-gradient(ellipse at 50% 32%,#173522 0%,#09140d 48%,#05080
 .planet-selected-flag{top:calc(50% - 13px);z-index:7}
 .planet-selected-dot{position:absolute;z-index:7;left:50%;top:calc(50% + 22px);width:10px;height:10px;transform:translate(-50%,-50%);border:2px solid #f4ffe9;border-radius:50%;background:#a4ff45;box-shadow:0 0 0 4px #a4ff4533,0 0 13px #a4ff45;pointer-events:none}
 .planet-selected-dot[hidden]{display:none}
+
+/* Кнопка подключения закреплена у нижнего края экрана */
+.app{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.connect{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100vw - 32px),528px);margin:0;z-index:20}
