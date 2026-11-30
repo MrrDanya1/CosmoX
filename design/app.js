@@ -352,7 +352,6 @@ function renderCountryList(){
  }));
  const list=[...groups.entries()].sort((a,b)=>countryName(a[1].country).localeCompare(countryName(b[1].country),'ru'));
  const countEl=document.getElementById('country-count');if(countEl)countEl.textContent=list.filter(([key])=>key!=='unknown').length+' СТРАН';
- if(!list.length){host.innerHTML='<div class="empty-subs">Сначала добавь подписку с серверами.</div>';return}
  host.innerHTML='';
  const demoTitle=document.createElement('div');demoTitle.className='demo-list-heading';demoTitle.textContent='ДЕМО-СЕРВЕРЫ';host.append(demoTitle);
  demoPlaces.forEach(place=>{
