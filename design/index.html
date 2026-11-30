@@ -95,20 +95,9 @@
 </button>
 <button class="connect" id="connect">⚡ Подключиться</button>
 </section>
-<section class="subscriptions-section">
- <div class="section-top"><div class="section-title">Мои подписки</div><div class="count" id="sub-count">0 ПОДПИСОК</div></div>
- <div id="subscriptions-list" class="subscriptions-list"><div class="empty-subs">Пока нет подписок. Добавь ссылку или VLESS JSON.</div></div>
- <button class="add-sub-button" id="open-import">＋ Добавить подписку</button>
- <div class="import-panel" id="import-panel" hidden>
+<div class="import-panel" id="import-panel" hidden>
   <div class="import-title">Импорт подписки</div>
-  <label class="field-label" for="sub-url">Ссылка подписки</label>
-  <input id="sub-url" class="import-input" type="url" placeholder="https://example.com/sub или vless://…" autocomplete="off">
-  <div class="field-hint">Или вставь ссылку VLESS, VMess, Trojan, Shadowsocks, SOCKS, Hysteria2 или JSON</div>
-  <textarea id="sub-json" class="import-textarea" rows="5" placeholder='vless://… · vmess://… · trojan://… · ss://… · hy2://… · JSON'></textarea>
-  <div class="import-actions"><button class="secondary-button" id="cancel-import">Отмена</button><button class="primary-button" id="save-import">Добавить</button></div>
- </div>
- <p class="note">Подписки хранятся только в этом браузере. Если браузер блокирует URL по CORS, вставь содержимое подписки вручную.</p>
-</section>
+
 </main><div class="toast" id="toast"></div>
-<script src="./app.js?v=66" defer></script>
+<script src="./app.js?v=67" defer></script>
 </body></html>
