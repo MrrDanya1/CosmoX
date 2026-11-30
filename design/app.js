@@ -345,7 +345,6 @@ function updateGlobeServers(){
 function renderCountryList(){
  const host=document.getElementById('country-list');if(!host)return;
  const groups=new Map();
- demoPlaces.forEach(p=>groups.set('demo-'+p.id,{country:p.name,servers:[{server:{name:p.name+' · демо',address:'Демонстрационный сервер',port:'—',pingMs:null},si:-1,vi:-1}],demo:true,position:p}));
  subscriptions.forEach((sub,si)=>sub.servers.forEach((server,vi)=>{
   const code=countryCode(server.country),key=code||'unknown';
   if(!groups.has(key))groups.set(key,{country:server.country||'Страна не определена',servers:[]});
@@ -355,6 +354,18 @@ function renderCountryList(){
  const countEl=document.getElementById('country-count');if(countEl)countEl.textContent=list.filter(([key])=>key!=='unknown').length+' СТРАН';
  if(!list.length){host.innerHTML='<div class="empty-subs">Сначала добавь подписку с серверами.</div>';return}
  host.innerHTML='';
+ const demoTitle=document.createElement('div');demoTitle.className='demo-list-heading';demoTitle.textContent='ДЕМО-СЕРВЕРЫ';host.append(demoTitle);
+ demoPlaces.forEach(place=>{
+  const card=document.createElement('article');card.className='country-card demo-country-card';
+  const row=document.createElement('button');row.type='button';row.className='country-server demo-server-row';
+  const info=document.createElement('span');info.className='country-server-info';
+  const name=document.createElement('strong');name.textContent=place.flag+'  '+place.name;
+  const meta=document.createElement('small');meta.textContent='Демонстрационный сервер · без реального VPN';
+  info.append(name,meta);
+  const marker=document.createElement('span');marker.className='country-server-ping';marker.textContent='ДЕМО';
+  row.append(info,marker);row.addEventListener('click',()=>selectDemo(place));card.append(row);host.append(card);
+ });
+ if(list.length){const realTitle=document.createElement('div');realTitle.className='demo-list-heading';realTitle.textContent='МОИ СЕРВЕРЫ';host.append(realTitle)}
  list.forEach(([key,group])=>{
   const card=document.createElement('article');card.className='country-card';
   const head=document.createElement('button');head.type='button';head.className='country-row';head.setAttribute('aria-expanded','false');
