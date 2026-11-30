@@ -1,9 +1,11 @@
 (function(){
 const toast=document.getElementById('toast');
 // Set your deployed Cloudflare Worker URL here.
-let selected='nl',connected=false,globe=null,selectedImported=null;
+let selected='nl',connected=false,globe=null,selectedImported=null,selectedDemo=null,demoConnected=false;
 const places={nl:{name:'Нидерланды',flag:'🇳🇱',lat:52.13,lng:5.29},it:{name:'Италия',flag:'🇮🇹',lat:41.87,lng:12.56},kz:{name:'Казахстан',flag:'🇰🇿',lat:48.02,lng:66.92},us:{name:'США',flag:'🇺🇸',lat:39.5,lng:-98.35},at:{name:'Австрия',flag:'🇦🇹',lat:47.6,lng:14.1}};
 function notify(s){toast.textContent=s;toast.classList.add('show');clearTimeout(window._cosmoToast);window._cosmoToast=setTimeout(()=>toast.classList.remove('show'),2200)}
+function setDemoConnected(value){demoConnected=value;connected=value;document.querySelector('.globe-wrap')?.classList.toggle('demo-connected',value);const button=document.getElementById('connect');if(value){button.textContent='✓ Отключить демо';document.getElementById('selected-server-caption').textContent='Демо-соединение активно'}else{button.textContent=selectedDemo?'⚡ Подключить демо':'⚡ Подключиться';if(selectedDemo)document.getElementById('selected-server-caption').textContent='Демонстрационный сервер'}}
+function selectDemo(place){selectedDemo=place;selectedImported=null;updateSelectedCard(place.name,place.flag,'— мс','ДЕМО','Демонстрационный сервер');if(demoConnected)setDemoConnected(false);else document.getElementById('connect').textContent='⚡ Подключить демо';if(globe){const controls=globe.controls();controls.autoRotate=false;globe.pointOfView({lat:place.lat,lng:place.lng,altitude:1.8},900)}notify('Выбран демо-сервер: '+place.name)}
 function choose(id){if(!places[id])return;selected=id;selectedImported=null;document.getElementById('connect').textContent=(connected?'✓ Подключено · ':'⚡ Подключить · ')+places[id].name;if(globe)globe.pointOfView({lat:places[id].lat,lng:places[id].lng,altitude:1.8},1000)}
 
 function makeEarthTexture(features){
@@ -38,8 +40,8 @@ function start(){
  .pointLat('lat').pointLng('lng').pointColor(()=> '#b4ff55').pointAltitude(0.018).pointRadius(0.32).pointResolution(16)
  .htmlElementsData([])
  .htmlLat('lat').htmlLng('lng').htmlAltitude(0.065)
- .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.dataset.lat=d.lat;el.dataset.lng=d.lng;el.dataset.serverId=d.id;el.setAttribute('role','button');el.setAttribute('aria-label','Выбрать сервер: '+d.name);el.style.pointerEvents='auto';el.style.cursor='pointer';el.addEventListener('click',e=>{e.stopPropagation();if(d.demo){updateSelectedCard(d.name,d.flag,'— мс','1 сервер','Демонстрационный сервер');globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800);notify('Выбрана страна: '+d.name+' · добавь подписку для подключения');return}selectImported(d.si,d.vi);globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800)});const inner=document.createElement('span');inner.className='server-map-label-inner';inner.textContent=d.flag||'🌐';inner.setAttribute('aria-label',d.name);el.appendChild(inner);return el;})
- .onPointClick(p=>{if(p.demo){updateSelectedCard(p.name,p.flag,'— мс','1 сервер','Демонстрационный сервер');globe.pointOfView({lat:p.lat,lng:p.lng,altitude:1.8},800);notify('Выбрана страна: '+p.name+' · добавь подписку для подключения');return}selectImported(p.si,p.vi);globe.pointOfView({lat:p.lat,lng:p.lng,altitude:1.8},800)});
+ .htmlElement(d=>{const el=document.createElement('div');el.className='server-map-label';el.dataset.lat=d.lat;el.dataset.lng=d.lng;el.dataset.serverId=d.id;el.setAttribute('role','button');el.setAttribute('aria-label','Выбрать сервер: '+d.name);el.style.pointerEvents='auto';el.style.cursor='pointer';el.addEventListener('click',e=>{e.stopPropagation();if(d.demo){selectDemo(d);return}selectImported(d.si,d.vi);globe.pointOfView({lat:d.lat,lng:d.lng,altitude:1.8},800)});const inner=document.createElement('span');inner.className='server-map-label-inner';inner.textContent=d.flag||'🌐';inner.setAttribute('aria-label',d.name);el.appendChild(inner);return el;})
+ .onPointClick(p=>{if(p.demo){selectDemo(p);return}selectImported(p.si,p.vi);globe.pointOfView({lat:p.lat,lng:p.lng,altitude:1.8},800)});
  globe.width(host.clientWidth).height(host.clientHeight);
  // Возвращаем прежнюю рабочую текстуру Blue Marble от three-globe.
  globe.globeImageUrl('https://unpkg.com/three-globe@2.41.12/example/img/earth-blue-marble.jpg')
@@ -69,6 +71,7 @@ function start(){
 }
 document.getElementById('servers-select').addEventListener('click',()=>{const list=document.getElementById('country-list');list.hidden=!list.hidden;if(!list.hidden)list.scrollIntoView({behavior:'smooth',block:'center'});});
 document.getElementById('connect').addEventListener('click',()=>{
+ if(selectedDemo){if(demoConnected){setDemoConnected(false);notify('Демо-режим отключён');return}setDemoConnected(true);if(globe){const controls=globe.controls();controls.autoRotate=false;globe.pointOfView({lat:selectedDemo.lat,lng:selectedDemo.lng,altitude:1.8},900)}notify('Демо включено. Это визуальная проверка — VPN-трафик не перенаправляется.');return}
  let candidate=null;
  if(selectedImported){
   candidate={si:selectedImported.si,vi:selectedImported.vi,server:subscriptions[selectedImported.si]?.servers[selectedImported.vi]};
@@ -310,7 +313,7 @@ function countryFlag(country){
  return String.fromCodePoint(...[...code.toUpperCase()].map(c=>127397+c.charCodeAt(0)));
 }
 function updateSelectedCard(name,flag,ping,count,caption){document.getElementById('active-server-name').textContent=name;document.getElementById('selected-server-flag').textContent=flag;document.getElementById('selected-server-ping').textContent=ping||'— мс';document.getElementById('selected-server-count').textContent=count||'1 сервер';document.getElementById('selected-server-caption').textContent=caption||'Выбранный сервер'}
-function selectImported(si,vi){selectedImported={si,vi};const server=subscriptions[si].servers[vi];const country=server.country||'Страна не определена';updateSelectedCard(countryName(country),countryFlag(country),server.pingMs?server.pingMs+' мс':'— мс','1 сервер',server.name||server.address||'Выбранный сервер');document.querySelectorAll('.country-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));document.querySelectorAll('.imported-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));document.getElementById('connect').textContent='⚡ Подключиться';notify('Выбран сервер: '+(server.name||server.address)+' · '+country)}
+function selectImported(si,vi){selectedDemo=null;if(demoConnected)setDemoConnected(false);selectedImported={si,vi};const server=subscriptions[si].servers[vi];const country=server.country||'Страна не определена';updateSelectedCard(countryName(country),countryFlag(country),server.pingMs?server.pingMs+' мс':'— мс','1 сервер',server.name||server.address||'Выбранный сервер');document.querySelectorAll('.country-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));document.querySelectorAll('.imported-server').forEach(el=>el.classList.toggle('chosen',el.dataset.key===si+'-'+vi));document.getElementById('connect').textContent='⚡ Подключиться';notify('Выбран сервер: '+(server.name||server.address)+' · '+country)}
 function countryCode(country){
  const m=String(country||'').match(/\(([A-Z]{2})\)/);return m?m[1].toLowerCase():'';
 }
@@ -366,7 +369,7 @@ function renderCountryList(){
    const meta=document.createElement('small');meta.textContent=si<0?'Демонстрационный пример · сервер не подключается':(subscriptions[si]?.name||'Подписка')+' · '+(server.address||'адрес неизвестен')+':'+(server.port||443);
    info.append(nm,meta);
    const p=document.createElement('span');p.className='country-server-ping';p.textContent=server.pingMs?server.pingMs+' мс':'— мс';
-   row.append(info,p);row.addEventListener('click',()=>{if(si<0){notify('Демонстрационный сервер — подключение недоступно');return}selectImported(si,vi)});details.append(row);
+   row.append(info,p);row.addEventListener('click',()=>{if(si<0&&group.position){selectDemo(group.position);return}selectImported(si,vi)});details.append(row);
   });
   head.addEventListener('click',()=>{
    selectedCountryKey=key;
