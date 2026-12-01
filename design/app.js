@@ -70,7 +70,7 @@ function start(){
  };
  window.requestAnimationFrame(updateLabelScale);
 }
-document.getElementById('servers-select').addEventListener('click',()=>{const list=document.getElementById('country-list');list.hidden=!list.hidden;if(!list.hidden)list.scrollIntoView({behavior:'smooth',block:'center'});});
+document.getElementById('servers-select').addEventListener('click',()=>{const list=document.getElementById('country-list');if(list.hidden){renderCountryList();list.hidden=false;document.body.classList.add('country-picker-open')}else closeCountryPicker();});
 document.getElementById('connect').addEventListener('click',()=>{
  if(selectedDemo){if(demoConnected){setDemoConnected(false);notify('Демо-режим отключён');return}setDemoConnected(true);focusPlanet(selectedDemo.lat,selectedDemo.lng,selectedDemo.flag);notify('Демо включено. Это визуальная проверка — VPN-трафик не перенаправляется.');return}
  let candidate=null;
@@ -342,14 +342,16 @@ function updateGlobeServers(){
  const data=[...demoPlaces.map(x=>({...x,si:-1,vi:-1,demo:true})),...real];
  globe.pointsData(data).htmlElementsData(data);
 }
-function closeCountryPicker(){const list=document.getElementById('country-list');if(list)list.hidden=true}
+function closeCountryPicker(){const list=document.getElementById('country-list');if(list)list.hidden=true;document.body.classList.remove('country-picker-open');const menu=document.getElementById('plus-menu');if(menu)menu.hidden=true}
 function renderCountryList(){
  const host=document.getElementById('country-list');if(!host)return;
  host.innerHTML='';
  const header=document.createElement('div');header.className='country-picker-head';
+ const back=document.createElement('button');back.type='button';back.className='country-picker-back';back.setAttribute('aria-label','Назад');back.textContent='‹';back.addEventListener('click',closeCountryPicker);
  const title=document.createElement('strong');title.textContent='Выбор стран';
- const close=document.createElement('button');close.type='button';close.className='country-picker-close';close.setAttribute('aria-label','Закрыть');close.textContent='×';close.addEventListener('click',closeCountryPicker);
- header.append(title,close);host.append(header);
+ const actions=document.createElement('span');actions.className='country-picker-actions';
+ const add=document.createElement('button');add.type='button';add.className='country-picker-add';add.setAttribute('aria-label','Добавить подписку');add.textContent='＋';add.addEventListener('click',()=>{const menu=document.getElementById('plus-menu');menu.hidden=!menu.hidden});
+ actions.append(add);header.append(back,title,actions);host.append(header);
 
  const demoCard=document.createElement('article');demoCard.className='country-card subscription-picker-card';
  const demoHead=document.createElement('button');demoHead.type='button';demoHead.className='subscription-picker-head';demoHead.setAttribute('aria-expanded','true');
