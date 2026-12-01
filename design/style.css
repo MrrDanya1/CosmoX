@@ -306,3 +306,8 @@ body{background:radial-gradient(ellipse at 50% 32%,#173522 0%,#09140d 48%,#05080
  .subscription-picker-head{min-height:76px;padding:12px 14px}
  .subscription-picker-info strong{font-size:16px}
 }
+
+/* При демо-подключении не добавляем второе кольцо вокруг планеты */
+.globe-wrap.demo-connected .globe{
+ box-shadow:inset -30px -12px 50px #000b,inset 15px 8px 35px #8cff3540,0 0 24px #a4ff4566,0 0 48px #83ff3540!important
+}
