@@ -322,3 +322,14 @@ body{background:radial-gradient(ellipse at 50% 32%,#173522 0%,#09140d 48%,#05080
  background:transparent!important
 }
 .globe-wrap.demo-connected #globe{filter:none!important}
+
+/* Подключение: свечение только у основного кольца Сатурна, без внутренней светящейся полосы */
+.globe-wrap.demo-connected .globe-orbit,
+.globe-wrap.demo-connected .globe-orbit.two{
+ border-color:#c8ff8a!important;
+ box-shadow:none!important;
+ filter:drop-shadow(0 0 5px #a4ff45) drop-shadow(0 0 13px #8cff5580)!important;
+ opacity:1!important;
+ background:transparent!important
+}
+.globe-wrap.demo-connected #globe{filter:none!important}
