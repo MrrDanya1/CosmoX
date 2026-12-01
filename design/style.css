@@ -311,3 +311,14 @@ body{background:radial-gradient(ellipse at 50% 32%,#173522 0%,#09140d 48%,#05080
 .globe-wrap.demo-connected .globe{
  box-shadow:inset -30px -12px 50px #000b,inset 15px 8px 35px #8cff3540,0 0 24px #a4ff4566,0 0 48px #83ff3540!important
 }
+
+/* При подключении оставляем одно обычное кольцо Сатурна без дополнительной яркой обводки */
+.globe-wrap.demo-connected .globe-orbit,
+.globe-wrap.demo-connected .globe-orbit.two{
+ border-color:rgba(151,211,104,.58)!important;
+ box-shadow:0 0 5px #a4ff4540,inset 0 0 4px #a4ff4530!important;
+ filter:none!important;
+ opacity:.92!important;
+ background:transparent!important
+}
+.globe-wrap.demo-connected #globe{filter:none!important}
