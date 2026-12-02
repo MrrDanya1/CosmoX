@@ -1,4 +1,4 @@
-(function(){
+(function(){\nfunction iconSvg(name){return '<svg class="ui-icon" aria-hidden="true"><use href="#i-'+name+'"></use></svg>'}\nfunction iconLabel(name,label){return iconSvg(name)+'<span>'+label+'</span>'}
 const toast=document.getElementById('toast');
 // Set your deployed Cloudflare Worker URL here.
 let selected='nl',connected=false,globe=null,selectedImported=null,selectedDemo=null,demoConnected=false;
@@ -347,10 +347,10 @@ function renderCountryList(){
  const host=document.getElementById('country-list');if(!host)return;
  host.innerHTML='';
  const header=document.createElement('div');header.className='country-picker-head';
- const back=document.createElement('button');back.type='button';back.className='country-picker-back';back.setAttribute('aria-label','Назад');back.textContent='‹';back.addEventListener('click',closeCountryPicker);
+ const back=document.createElement('button');back.type='button';back.className='country-picker-back';back.setAttribute('aria-label','Назад');back.innerHTML=iconSvg('back');back.addEventListener('click',closeCountryPicker);
  const title=document.createElement('strong');title.textContent='Выбор стран';
  const actions=document.createElement('span');actions.className='country-picker-actions';
- const add=document.createElement('button');add.type='button';add.className='country-picker-add';add.setAttribute('aria-label','Добавить подписку');add.textContent='＋';add.addEventListener('click',()=>{const menu=document.getElementById('plus-menu');menu.hidden=!menu.hidden});
+ const add=document.createElement('button');add.type='button';add.className='country-picker-add';add.setAttribute('aria-label','Добавить подписку');add.innerHTML=iconSvg('plus');add.addEventListener('click',()=>{const menu=document.getElementById('plus-menu');menu.hidden=!menu.hidden});
  actions.append(add);header.append(back,title,actions);host.append(header);
 
  const demoCard=document.createElement('article');demoCard.className='country-card subscription-picker-card';
@@ -424,12 +424,12 @@ function renderSubscriptions(){
    const meta=document.createElement('div');meta.className='imported-meta';meta.textContent=(server.address||'Адрес неизвестен')+':'+(server.port||443)+' · '+(server.protocol||'Unknown')+(server.country?' · '+server.country:' · Страна определяется…');
    info.append(nm,meta);
    const ping=document.createElement('span');ping.className='imported-ping';ping.textContent='— мс';
-   const test=document.createElement('button');test.className='tiny-action';test.textContent='Пинг';test.addEventListener('click',e=>{e.stopPropagation();notify('Для реального VLESS-пинга нужен серверный TCP-тест или VPN-клиент.')});
+   const test=document.createElement('button');test.className='tiny-action';test.innerHTML=iconLabel('gauge','Пинг');test.addEventListener('click',e=>{e.stopPropagation();notify('Для реального VLESS-пинга нужен серверный TCP-тест или VPN-клиент.')});
    row.append(info,ping,test);card.append(row);
   });
   const actions=document.createElement('div');actions.className='subscription-actions';
-  if(sub.url){const upd=document.createElement('button');upd.className='secondary-button';upd.textContent='↻ Обновить';upd.addEventListener('click',()=>refreshSubscription(si,upd));actions.append(upd)}
-  const del=document.createElement('button');del.className='secondary-button danger-button';del.textContent='Удалить';del.addEventListener('click',()=>{subscriptions.splice(si,1);saveStore();renderSubscriptions();notify('Подписка удалена')});actions.append(del);
+  if(sub.url){const upd=document.createElement('button');upd.className='secondary-button';upd.innerHTML=iconLabel('refresh','Обновить');upd.addEventListener('click',()=>refreshSubscription(si,upd));actions.append(upd)}
+  const del=document.createElement('button');del.className='secondary-button danger-button';del.innerHTML=iconLabel('trash','Удалить');del.addEventListener('click',()=>{subscriptions.splice(si,1);saveStore();renderSubscriptions();notify('Подписка удалена')});actions.append(del);
   card.append(actions);subList.append(card);
  });
 }
@@ -466,7 +466,7 @@ async function refreshSubscription(index,button){
   const servers=parseImported(await fetchSubscriptionText(sub.url));if(!servers.length)throw new Error('Подписка пуста');
   sub.servers=servers;sub.updatedAt=Date.now();saveStore();renderSubscriptions();detectCountries();notify('Подписка обновлена: '+servers.length+' серверов');
  }catch(e){notify('Не удалось обновить: '+e.message)}
- finally{button.disabled=false;button.textContent='↻ Обновить'}
+ finally{button.disabled=false;button.innerHTML=iconLabel('refresh','Обновить')}
 }
 
 const settingsButton=document.getElementById('settings-button');
