@@ -1,5 +1,6 @@
 (function(){
-function iconSvg(name){return '<svg class="ui-icon" aria-hidden="true"><use href="#i-'+name+'"></use></svg>'}\nfunction iconLabel(name,label){return iconSvg(name)+'<span>'+label+'</span>'}
+function iconSvg(name){return '<svg class="ui-icon" aria-hidden="true"><use href="#i-'+name+'"></use></svg>'}
+function iconLabel(name,label){return iconSvg(name)+'<span>'+label+'</span>'}
 const toast=document.getElementById('toast');
 // Set your deployed Cloudflare Worker URL here.
 let selected='nl',connected=false,globe=null,selectedImported=null,selectedDemo=null,demoConnected=false;
